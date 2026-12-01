@@ -99,6 +99,16 @@ public class and_every_onboarding_has_completed : an_onboarding_history
             .Select(entry => $"{entry.Key}: handled {entry.Value.Handled} of {entry.Value.Observed}").ShouldBeEmpty();
     [Fact] void should_have_claimed_exactly_the_claimed_names_before_the_rebuild() => _before[nameof(OrganizationNameClaim)].Count.ShouldEqual(3);
     [Fact] void should_rebuild_the_name_claims_as_they_were() => Rebuilt<OrganizationNameClaim>();
+
+    // One organization in this history was named with spaces, so its claim must hold the derived tenant
+    // name and never the text the invitee typed - before the rebuild and after it.
+    [Fact]
+    void should_claim_the_derived_name_rather_than_the_typed_one()
+    {
+        Assert.Contains(CreatedName, Snapshots.Text(_after[nameof(OrganizationNameClaim)]), StringComparison.Ordinal);
+        Assert.DoesNotContain(CreatedTypedName, Snapshots.Text(_after[nameof(OrganizationNameClaim)]), StringComparison.Ordinal);
+    }
+
     [Fact] void should_rebuild_the_organization_setup_progress_and_registration_owners_as_they_were() => Rebuilt<OrganizationSetupProgress>();
     [Fact] void should_rebuild_the_organization_setup_publication_as_it_was() => Rebuilt<OrganizationSetupPublished>();
     [Fact] void should_rebuild_the_user_setup_progress_as_it_was() => Rebuilt<UserSetupProgress>();
