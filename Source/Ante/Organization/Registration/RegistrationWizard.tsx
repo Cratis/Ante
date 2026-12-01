@@ -42,6 +42,7 @@ export const RegistrationWizard = ({ initialValues, nameValidation, isNameValida
     <CommandStepper<RegisterOrganization>
         command={RegisterOrganization}
         validateOnInit
+        validateOn="both"
         errorDisplayComponent={FieldError}
         onFieldValidate={validateChangedName}
         isBusy={isNameValidating}

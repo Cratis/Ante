@@ -39,6 +39,7 @@ export const UserSetupWizard = ({ invitationKey, initialValues, legal, onShowDoc
         key={invitationKey}
         command={AcceptInvitation}
         validateOnInit
+        validateOn="both"
         errorDisplayComponent={FieldError}
         onFieldValidate={validateChangedName}
         onFieldChange={onFieldChange}
