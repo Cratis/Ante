@@ -26,8 +26,6 @@ type RegistrationWizardProps = {
     legal: { isConfigured: boolean; version: string };
     /** Opens a legal document. */
     onShowDocument: (kind: LegalDocumentKind) => void;
-    /** Records the organization name at submit time. */
-    onOrganizationName: (organizationName: string) => void;
     /** The signup context captured from the page address, sent with the registration. */
     signupContext: RegisterOrganization['signupContext'];
     /** Marks the hand-off submitted: the command succeeded, or the server already has this registration. */
@@ -40,7 +38,7 @@ type RegistrationWizardProps = {
  * @param props The command wiring, the name validation, the signup context and the legal document settings.
  * @returns The wizard.
  */
-export const RegistrationWizard = ({ initialValues, nameValidation, isNameValidating, legal, onShowDocument, onOrganizationName, signupContext, onSubmitted }: RegistrationWizardProps) => (
+export const RegistrationWizard = ({ initialValues, nameValidation, isNameValidating, legal, onShowDocument, signupContext, onSubmitted }: RegistrationWizardProps) => (
     <CommandStepper<RegisterOrganization>
         command={RegisterOrganization}
         validateOnInit
@@ -51,7 +49,6 @@ export const RegistrationWizard = ({ initialValues, nameValidation, isNameValida
         okLabel={strings.registration.register}
         initialValues={initialValues}
         onBeforeExecute={(values) => {
-            onOrganizationName(values.organizationName ?? '');
             values.signupContext = signupContext;
             return values;
         }}

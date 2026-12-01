@@ -44,8 +44,6 @@ export type OrganizationSetupHandoffState = {
     phase: OrganizationSetupHandoffPhase;
     /** Set once setup published but the redirect destination could not be resolved or reached. */
     errorMessages: string[];
-    /** Records the organization name at submit time, for the redirect once the host is ready. */
-    captureOrganizationName: (organizationName: string) => void;
     /** Call once the wizard's command has succeeded, to switch to the waiting phase immediately. */
     markSubmitted: () => void;
     /** Resets the timeout window without creating a new operation or losing durable status observation. */
@@ -100,7 +98,7 @@ export const useOrganizationSetupHandoff = ({ invitationId, hostAppUnavailableMe
     const hostOutcome = useHostOutcome(supportsHostOutcome && recovery.isAccepted ? invitationId : Guid.empty);
     const gate = resolveHostOutcomeGate(recovery.isAccepted, supportsHostOutcome && hostOutcome.isConfigured, !supportsHostOutcome || hostOutcome.isRead, hostOutcome.status, hostOutcome.hasGivenUp);
 
-    const { errorMessages, navigateToHost, captureOrganizationName } = useHostRedirect({
+    const { errorMessages, navigateToHost } = useHostRedirect({
         gate, statusOrganizationName: statusResult.data.organizationName, hostAppUnavailableMessage
     });
 
@@ -108,7 +106,6 @@ export const useOrganizationSetupHandoff = ({ invitationId, hostAppUnavailableMe
         hasStatus,
         phase: reviewPhase(reviewStatus) ?? (gate === 'showHostOutcome' ? 'hostOutcome' : recovery.phase),
         errorMessages,
-        captureOrganizationName,
         markSubmitted: () => { resetPollWindow(); setSubmitted(true); recovery.checkAgain(); recovery.markSubmitted(); },
         checkAgain: () => { resetPollWindow(); recovery.checkAgain(); },
         hostOutcomeStatus: hostOutcome.status,

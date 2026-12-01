@@ -123,7 +123,6 @@ const OpenRegistration = ({ configuration }: { configuration: RegistrationConfig
                         isNameValidating={isNameValidating}
                         legal={displayedDocuments}
                         onShowDocument={legalDocuments.showDocument}
-                        onOrganizationName={handoff.captureOrganizationName}
                         signupContext={signupContext}
                         onSubmitted={handoff.markSubmitted}
                     />
