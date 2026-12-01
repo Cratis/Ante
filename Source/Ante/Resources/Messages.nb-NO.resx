@@ -2,7 +2,7 @@
 <root>
   <data name="OrganizationNameRequired" xml:space="preserve"><value>Organisasjonsnavn er påkrevd.</value></data>
   <data name="OrganizationNameLength" xml:space="preserve"><value>Organisasjonsnavnet kan ikke være lengre enn {0} tegn.</value></data>
-  <data name="OrganizationNameCharacters" xml:space="preserve"><value>Organisasjonsnavnet kan ikke inneholde mellomrom eller noen av disse tegnene: / \ . " $ * &lt; &gt; : | ? +</value></data>
+  <data name="OrganizationNameCharacters" xml:space="preserve"><value>Organisasjonsnavnet kan ikke inneholde kontrolltegn eller tegn som overstyrer tekstretning.</value></data>
   <data name="OrganizationNameExists" xml:space="preserve"><value>En organisasjon med dette navnet finnes allerede.</value></data>
   <data name="OrganizationNameInUse" xml:space="preserve"><value>Organisasjonsnavnet er allerede i bruk.</value></data>
   <data name="NameRequired" xml:space="preserve"><value>{0} er påkrevd.</value></data>

@@ -16,5 +16,16 @@ public class when_checking_a_name : Specification
     [InlineData("", false)]
     void should_match_reserved_names_ignoring_case_and_whitespace(string name, bool reserved) =>
         Assert.Equal(reserved, ReservedOrganizationNames.IsReserved(_options, name));
+
+    static readonly AnteOptions _derivingOptions = new() { Organization = new() { ReservedNames = ["Acme Corp"] } };
+
+    [Theory]
+    [InlineData("Acme Corp", true)]
+    [InlineData("Acme/Corp", true)]
+    [InlineData("acme.corp", true)]
+    [InlineData("Acme-Corp", true)]
+    [InlineData("Acme Corporation", false)]
+    void should_match_a_reserved_name_the_proposed_name_only_derives(string name, bool reserved) =>
+        Assert.Equal(reserved, ReservedOrganizationNames.IsReserved(_derivingOptions, name));
 }
 #endif
