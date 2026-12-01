@@ -41,7 +41,17 @@ public class and_the_name_contains_spaces : a_running_ante
             _subject,
             _email);
         _completed = await Host.WaitForFromAnte<OrganizationRegistrationCompleted>(_registrationId.ToString());
-        _status = await Ante.RegistrationStatus(_registrationId, _subject);
+
+        // The host receives the publication off the outbox, which does not wait for the status projection, so
+        // the first status answer can still be the pending one with no name on it. Waiting for a name - not for
+        // the right name - leaves the assertion below free to fail on the typed one.
+        _status = await Eventually.Get(
+            async () =>
+            {
+                var status = await Ante.RegistrationStatus(_registrationId, _subject);
+                return status.RootElement.GetProperty("data").GetProperty("organizationName").GetString()?.Length > 0 ? status : null;
+            },
+            what: "the projected registration status to report an organization name");
 
         await Start(_secondRegistrationId, _secondSubject);
         _duplicate = await Ante.Execute(
