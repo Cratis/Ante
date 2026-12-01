@@ -280,6 +280,7 @@ describe('when the wizard form is shown', () => {
         renderStarted();
         state.stepperProps!.okLabel!.should.equal(strings.registration.register);
         (state.stepperProps!.validateOnInit as boolean).should.be.true;
+        state.stepperProps!.validateOn!.should.equal('both');
         (state.stepperProps!.isBusy as boolean).should.be.false;
     });
 
