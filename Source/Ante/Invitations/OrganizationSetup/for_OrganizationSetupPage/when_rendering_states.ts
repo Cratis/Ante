@@ -217,6 +217,7 @@ describe('when the wizard form is shown', () => {
         render();
         state.stepperProps!.okLabel!.should.equal(strings.organizationSetup.setupOrganization);
         (state.stepperProps!.validateOnInit as boolean).should.be.true;
+        state.stepperProps!.validateOn!.should.equal('both');
         (state.stepperProps!.isBusy as boolean).should.be.false;
     });
 

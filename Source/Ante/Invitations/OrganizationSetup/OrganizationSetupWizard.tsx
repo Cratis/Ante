@@ -44,6 +44,7 @@ export const OrganizationSetupWizard = ({ invitationKey, initialValues, nameVali
         key={invitationKey}
         command={SetupOrganization}
         validateOnInit
+        validateOn="both"
         errorDisplayComponent={FieldError}
         onFieldValidate={validateChangedName}
         isBusy={isNameValidating}

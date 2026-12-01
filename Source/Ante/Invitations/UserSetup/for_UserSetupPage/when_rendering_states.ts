@@ -226,6 +226,7 @@ describe('when the wizard form is shown', () => {
         render();
         state.stepperProps!.okLabel!.should.equal(strings.userSetup.acceptInvitation);
         (state.stepperProps!.validateOnInit as boolean).should.be.true;
+        state.stepperProps!.validateOn!.should.equal('both');
     });
 
     it('should mark the recovery submitted when the command succeeds', async () => {
