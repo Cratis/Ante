@@ -104,6 +104,9 @@ public class SetupOrganizationValidator : CommandValidator<SetupOrganization>
         RuleFor(c => (string)c.OrganizationName)
             .MustBeAValidOrganizationName();
 
+        // Reserved and claimed names are compared against the derived tenant name, not the typed one:
+        // the derived name is the identity, so a differently-punctuated spelling of an existing or
+        // reserved name must be refused as well.
         RuleFor(c => (string)c.OrganizationName)
             .Must(organizationName => !ReservedOrganizationNames.IsReserved(options.Value, organizationName))
             .WithMessage(_ => Messages.Get("OrganizationNameReserved"));
@@ -113,7 +116,7 @@ public class SetupOrganizationValidator : CommandValidator<SetupOrganization>
         // reports is attributed to the organization name field, so the rejection lands on the step that
         // owns the field instead of only surfacing once the final submit has already failed.
         RuleFor(c => (string)c.OrganizationName)
-            .MustAsync(async (organizationName, _) => !await acceptedOrganizationNames.Contains(organizationName))
+            .MustAsync(async (organizationName, _) => !await acceptedOrganizationNames.Contains(TenantNameDerivation.From(organizationName)))
             .WithMessage(_ => Messages.Get("OrganizationNameExists"));
 
         RuleFor(c => (string)c.FirstName).MustBeARequiredName("First name");
@@ -196,7 +199,11 @@ public class OneUseCreateTenantInvitationConstraint : IConstraint
 /// Command for setting up a new tenant organization during the create-tenant invitation flow.
 /// </summary>
 /// <param name="InvitationId">The invitation this organization setup is for.</param>
-/// <param name="OrganizationName">The name of the organization (tenant) to create.</param>
+/// <param name="OrganizationName">
+/// The name of the organization to create, as the person typed it: free text. The tenant name a host
+/// provisions from is derived from it server-side by <see cref="TenantNameDerivation"/>; the typed value
+/// travels on as the organization's display name.
+/// </param>
 /// <param name="FirstName">The first name of the user being onboarded.</param>
 /// <param name="MiddleName">The middle name of the user being onboarded.</param>
 /// <param name="LastName">The last name of the user being onboarded.</param>
@@ -204,7 +211,7 @@ public class OneUseCreateTenantInvitationConstraint : IConstraint
 /// <param name="AcceptedLegalVersion">The version of the legal document set that was presented and accepted.</param>
 [Command]
 [Unprotected("Authoritative invitation and legal history is read explicitly; acceptance/legal concurrency scopes and one-use constraints guard the append.")]
-public record SetupOrganization(InvitationId InvitationId, TenantName OrganizationName, FirstName FirstName, MiddleName? MiddleName, LastName LastName, bool AcceptedLegalTerms, LegalVersion AcceptedLegalVersion)
+public record SetupOrganization(InvitationId InvitationId, TenantDisplayName OrganizationName, FirstName FirstName, MiddleName? MiddleName, LastName LastName, bool AcceptedLegalTerms, LegalVersion AcceptedLegalVersion)
 {
     /// <summary>
     /// Handles the command by producing an <see cref="InvitationToCreateTenantAccepted"/> event and,
@@ -240,12 +247,16 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
         IInvitationAcceptanceFence acceptanceFence,
         IEventStore eventStore)
     {
+        // Derived once, here, and never accepted from a client: this is the value a host provisions a
+        // namespace from and the one Ante substitutes into the host application's URL as a DNS label.
+        var tenantName = TenantNameDerivation.From(OrganizationName);
+
         // Re-read rather than trust the validator: the name can be claimed between the two, and this is
         // the last look before the events are composed. The member is named the way the client names
         // it, because a result composed here is passed through as written - only failures a validator
         // reports get camelCased for the client - and without it the wizard cannot put the message on
         // the field.
-        if (await acceptedOrganizationNames.Contains(OrganizationName))
+        if (await acceptedOrganizationNames.Contains(tenantName))
         {
             return ValidationResult.Error(Messages.Get("OrganizationNameInUse"), ["organizationName"]);
         }
@@ -266,7 +277,7 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
             legalDocumentSource,
             AcceptedLegalTerms,
             AcceptedLegalVersion,
-            OrganizationName,
+            tenantName,
             identityProviderValue,
             complianceSubject.ToString(),
             issuer);
@@ -287,7 +298,7 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
             return ValidationResult.Error(Messages.Get("SetupNotPending"));
         }
 
-        var events = CreateEvents(pendingInvitation, identityProviderValue, complianceSubject, issuer, owner, legalEvidence);
+        var events = CreateEvents(tenantName, pendingInvitation, identityProviderValue, complianceSubject, issuer, owner, legalEvidence);
         var scope = await acceptanceFence.For(InvitationId, InvitationFlowType.CreateTenant);
         if (scope is null)
         {
@@ -307,6 +318,7 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
         signedInIdentity.IsAttestedExchange && owner is null;
 
     List<object> CreateEvents(
+        TenantName tenantName,
         PendingInvitationToCreateOrganization pendingInvitation,
         IdentityProviderName identityProviderValue,
         Cratis.Chronicle.Subject complianceSubject,
@@ -318,7 +330,7 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
         {
             new OnboardingAttemptClaimed(),
             new OrganizationSetupCompleted(
-                OrganizationName,
+                tenantName,
                 identityProviderValue,
                 complianceSubject.ToString(),
                 FirstName,
@@ -329,6 +341,7 @@ public record SetupOrganization(InvitationId InvitationId, TenantName Organizati
             {
                 IdentityProviderKey = issuer.Key,
                 IdentityIssuer = issuer.IssuerValue,
+                DisplayName = ((string)OrganizationName).Trim(),
             },
         };
         if (owner is not null)
