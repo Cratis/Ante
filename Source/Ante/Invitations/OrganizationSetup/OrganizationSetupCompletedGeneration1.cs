@@ -26,8 +26,9 @@ public record OrganizationSetupCompletedV1(
     IReadOnlyList<RoleName> Roles);
 
 /// <summary>
-/// Migrates generation 1, which carried no identity provider key or issuer, leaving both empty. Ante never
-/// guesses an issuer for a fact it recorded without one.
+/// Migrates generation 1, which carried no identity provider key, issuer or display name, leaving all three
+/// empty. Ante never guesses an issuer for a fact it recorded without one, and a setup recorded before the
+/// typed name was carried has no display name other than its tenant name.
 /// </summary>
 public class OrganizationSetupCompletedMigration : EventTypeMigration<OrganizationSetupCompleted, OrganizationSetupCompletedV1>
 {
@@ -35,7 +36,8 @@ public class OrganizationSetupCompletedMigration : EventTypeMigration<Organizati
     public override void Upcast(IEventMigrationBuilder<OrganizationSetupCompleted, OrganizationSetupCompletedV1> builder) =>
         builder.Properties(properties => properties
             .DefaultValue(target => target.IdentityProviderKey, string.Empty)
-            .DefaultValue(target => target.IdentityIssuer, string.Empty));
+            .DefaultValue(target => target.IdentityIssuer, string.Empty)
+            .DefaultValue(target => target.DisplayName, TenantDisplayName.NotSet));
 
     /// <inheritdoc/>
     public override void Downcast(IEventMigrationBuilder<OrganizationSetupCompletedV1, OrganizationSetupCompleted> builder) =>

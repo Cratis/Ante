@@ -14,7 +14,8 @@ namespace Ante.Contracts.Organization;
 /// <remarks>
 /// Generation 2 adds <see cref="SignupContext"/>. A generation-1 payload - historical facts, or a host
 /// reading an inbox Chronicle has not migrated - deserializes with an empty context. Generation 3 adds
-/// <see cref="IdentityProviderKey"/> and <see cref="IdentityIssuer"/>; an older payload deserializes with both empty.
+/// <see cref="IdentityProviderKey"/>, <see cref="IdentityIssuer"/> and <see cref="DisplayName"/>; an older payload
+/// deserializes with all three empty.
 /// </remarks>
 [EventType(generation: 3)]
 public record OrganizationRegistrationCompleted
@@ -85,6 +86,13 @@ public record OrganizationRegistrationCompleted
     /// Empty when unknown, as for facts recorded before this field existed; never guessed.
     /// </summary>
     public string IdentityIssuer { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the organization name as the person typed it. <see cref="TenantName"/> stays the identifier to
+    /// provision from; this is what to show a person. Empty for a fact recorded before this field existed,
+    /// in which case the tenant name is the only name there is.
+    /// </summary>
+    public TenantDisplayName DisplayName { get; init; } = TenantDisplayName.NotSet;
 
     /// <summary>Gets the name of the tenant (organization) to create.</summary>
     public TenantName TenantName { get; init; }

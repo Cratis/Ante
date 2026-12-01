@@ -27,8 +27,9 @@ public record OrganizationRegistrationHeldV1(
     IReadOnlyList<SignupContextEntry> SignupContext);
 
 /// <summary>
-/// Migrates generation 1, which carried no identity provider key or issuer, leaving both empty. Ante never
-/// guesses an issuer for a fact it recorded without one.
+/// Migrates generation 1, which carried no identity provider key, issuer or display name, leaving all three
+/// empty. Ante never guesses an issuer for a fact it recorded without one, and a hold recorded before the
+/// typed name was carried has no display name other than its tenant name.
 /// </summary>
 public class OrganizationRegistrationHeldMigration : EventTypeMigration<OrganizationRegistrationHeld, OrganizationRegistrationHeldV1>
 {
@@ -36,7 +37,8 @@ public class OrganizationRegistrationHeldMigration : EventTypeMigration<Organiza
     public override void Upcast(IEventMigrationBuilder<OrganizationRegistrationHeld, OrganizationRegistrationHeldV1> builder) =>
         builder.Properties(properties => properties
             .DefaultValue(target => target.IdentityProviderKey, string.Empty)
-            .DefaultValue(target => target.IdentityIssuer, string.Empty));
+            .DefaultValue(target => target.IdentityIssuer, string.Empty)
+            .DefaultValue(target => target.DisplayName, TenantDisplayName.NotSet));
 
     /// <inheritdoc/>
     public override void Downcast(IEventMigrationBuilder<OrganizationRegistrationHeldV1, OrganizationRegistrationHeld> builder) =>

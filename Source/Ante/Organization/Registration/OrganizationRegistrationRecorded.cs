@@ -23,11 +23,15 @@ public record OrganizationRegistrationRecorded(
     /// <summary>Gets the issuer the user authenticated with; empty when unknown.</summary>
     public string IdentityIssuer { get; init; } = string.Empty;
 
+    /// <summary>Gets the organization name as the person typed it; empty for a fact recorded before this field existed.</summary>
+    public TenantDisplayName DisplayName { get; init; } = TenantDisplayName.NotSet;
+
     public OrganizationRegistrationCompleted ToContract() => new(
         TenantName, Subject, IdentityProvider, FirstName, MiddleName, LastName, Email, SignupContext)
     {
         IdentityProviderKey = IdentityProviderKey,
         IdentityIssuer = IdentityIssuer,
+        DisplayName = DisplayName,
     };
 
     public OrganizationRegistrationHeld ToHeld() => new(
@@ -35,5 +39,6 @@ public record OrganizationRegistrationRecorded(
     {
         IdentityProviderKey = IdentityProviderKey,
         IdentityIssuer = IdentityIssuer,
+        DisplayName = DisplayName,
     };
 }

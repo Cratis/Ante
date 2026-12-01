@@ -168,6 +168,9 @@
       },
       "identityIssuer": {
         "type": "string"
+      },
+      "displayName": {
+        "type": "string"
       }
     },
     "required": [
@@ -805,6 +808,9 @@
           ],
           "title": "SignupContextEntry"
         }
+      },
+      "displayName": {
+        "type": "string"
       }
     },
     "required": [
@@ -826,6 +832,9 @@
         "type": "string"
       },
       "identityIssuer": {
+        "type": "string"
+      },
+      "displayName": {
         "type": "string"
       },
       "tenantName": {

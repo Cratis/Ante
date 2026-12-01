@@ -38,6 +38,7 @@ public class when_migrating_generation_1 : Specification
 
     [Fact] void should_default_the_provider_key_to_empty() => Assert.Equal(string.Empty, _upcastJson["identityProviderKey"]?["$defaultValue"]?.GetValue<string>());
     [Fact] void should_default_the_issuer_to_empty_rather_than_guessing() => Assert.Equal(string.Empty, _upcastJson["identityIssuer"]?["$defaultValue"]?.GetValue<string>());
+    [Fact] void should_default_the_display_name_to_empty() => Assert.Equal(string.Empty, _upcastJson["displayName"]?["$defaultValue"]?.GetValue<string>());
     [Fact] void should_allow_old_consumers_to_read_the_original_fields() => Assert.Empty(_downcast.ToJson());
 
     [Fact]

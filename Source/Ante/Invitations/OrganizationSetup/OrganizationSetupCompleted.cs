@@ -20,10 +20,14 @@ public record OrganizationSetupCompleted(
     /// <summary>Gets the issuer the user authenticated with; empty when unknown.</summary>
     public string IdentityIssuer { get; init; } = string.Empty;
 
+    /// <summary>Gets the organization name as the person typed it; empty for a fact recorded before this field existed.</summary>
+    public TenantDisplayName DisplayName { get; init; } = TenantDisplayName.NotSet;
+
     public InvitationToCreateTenantAccepted ToContract() => new(
         TenantName, IdentityProvider, IdentityProviderSubject, FirstName, MiddleName, LastName, Email, Roles)
     {
         IdentityProviderKey = IdentityProviderKey,
         IdentityIssuer = IdentityIssuer,
+        DisplayName = DisplayName,
     };
 }

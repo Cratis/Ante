@@ -35,6 +35,9 @@ public record OrganizationRegistrationHeld(
     /// <summary>Gets the issuer the user signed in with; empty when unknown.</summary>
     public string IdentityIssuer { get; init; } = string.Empty;
 
+    /// <summary>Gets the organization name as the person typed it; empty for a fact recorded before this field existed.</summary>
+    public TenantDisplayName DisplayName { get; init; } = TenantDisplayName.NotSet;
+
     /// <summary>
     /// Gets the completed registration an approval records.
     /// </summary>
@@ -44,6 +47,7 @@ public record OrganizationRegistrationHeld(
     {
         IdentityProviderKey = IdentityProviderKey,
         IdentityIssuer = IdentityIssuer,
+        DisplayName = DisplayName,
     };
 
     /// <summary>
@@ -51,7 +55,10 @@ public record OrganizationRegistrationHeld(
     /// </summary>
     /// <returns>The event the host observes.</returns>
     public OrganizationRegistrationAwaitingReview ToContract() => new(
-        TenantName, Subject, IdentityProvider, FirstName, MiddleName, LastName, Email, SignupContext);
+        TenantName, Subject, IdentityProvider, FirstName, MiddleName, LastName, Email, SignupContext)
+    {
+        DisplayName = DisplayName,
+    };
 }
 
 /// <summary>
