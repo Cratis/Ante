@@ -51,6 +51,9 @@ public class RegisterOrganizationValidator : CommandValidator<RegisterOrganizati
         RuleFor(c => (string)c.OrganizationName)
             .MustBeAValidOrganizationName();
 
+        // Reserved and claimed names are compared against the derived tenant name, not the typed one:
+        // the derived name is the identity, so a differently-punctuated spelling of an existing or
+        // reserved name must be refused as well.
         RuleFor(c => (string)c.OrganizationName)
             .Must(organizationName => !ReservedOrganizationNames.IsReserved(options.Value, organizationName))
             .WithMessage(_ => Messages.Get("OrganizationNameReserved"));
@@ -60,7 +63,7 @@ public class RegisterOrganizationValidator : CommandValidator<RegisterOrganizati
         // reports is attributed to the organization name field, so the rejection lands on the step that
         // owns the field instead of only surfacing once the final submit has already failed.
         RuleFor(c => (string)c.OrganizationName)
-            .MustAsync(async (organizationName, _) => !await acceptedOrganizationNames.Contains(organizationName))
+            .MustAsync(async (organizationName, _) => !await acceptedOrganizationNames.Contains(TenantNameDerivation.From(organizationName)))
             .WithMessage(_ => Messages.Get("OrganizationNameExists"));
 
         RuleFor(c => (string)c.FirstName).MustBeARequiredName("First name");
@@ -103,7 +106,11 @@ public class RegisterOrganizationValidator : CommandValidator<RegisterOrganizati
 /// setup status (not the correlation id, which is separate event metadata) - reuses <see cref="InvitationId"/>'s shape since self-service registration
 /// shares the same "submit, then watch status" flow as an invitation acceptance.
 /// </param>
-/// <param name="OrganizationName">The name of the organization (tenant) to create.</param>
+/// <param name="OrganizationName">
+/// The name of the organization to create, as the person typed it: free text. The tenant name a host
+/// provisions from is derived from it server-side by <see cref="TenantNameDerivation"/>; the typed value
+/// travels on as the registration's display name.
+/// </param>
 /// <param name="FirstName">The first name of the registering user.</param>
 /// <param name="MiddleName">The middle name of the registering user.</param>
 /// <param name="LastName">The last name of the registering user.</param>
@@ -115,7 +122,7 @@ public class RegisterOrganizationValidator : CommandValidator<RegisterOrganizati
 /// </param>
 [Command]
 [Unprotected("Start ownership is immutable under OneRegistrationStart; unique constraints and explicit onboarding, legal and quota scopes guard the append.")]
-public record RegisterOrganization(InvitationId RegistrationId, TenantName OrganizationName, FirstName FirstName, MiddleName? MiddleName, LastName LastName, bool AcceptedLegalTerms, LegalVersion AcceptedLegalVersion, IEnumerable<SignupContextEntry>? SignupContext = null)
+public record RegisterOrganization(InvitationId RegistrationId, TenantDisplayName OrganizationName, FirstName FirstName, MiddleName? MiddleName, LastName LastName, bool AcceptedLegalTerms, LegalVersion AcceptedLegalVersion, IEnumerable<SignupContextEntry>? SignupContext = null)
 {
     /// <summary>
     /// Handles the command by producing an <see cref="OrganizationRegistrationCompleted"/> event and,
@@ -159,12 +166,16 @@ public record RegisterOrganization(InvitationId RegistrationId, TenantName Organ
         var owner = RegistrationOwner.Resolve(httpContextAccessor, identityProviderResolver);
         var email = SignedInEmail.Resolve(user, httpContext?.Request.Headers);
 
+        // Derived once, here, and never accepted from a client: this is the value a host provisions a
+        // namespace from and the one Ante substitutes into the host application's URL as a DNS label.
+        var tenantName = TenantNameDerivation.From(OrganizationName);
+
         // Re-read rather than trust the validator: the name can be claimed between the two, and this is
         // the last look before the events are composed. The member is named the way the client names
         // it, because a result composed here is passed through as written - only failures a validator
         // reports get camelCased for the client - and without it the wizard cannot put the message on
         // the field.
-        if (await acceptedOrganizationNames.Contains(OrganizationName))
+        if (await acceptedOrganizationNames.Contains(tenantName))
         {
             return ValidationResult.Error(Messages.Get("OrganizationNameInUse"), ["organizationName"]);
         }
@@ -194,7 +205,7 @@ public record RegisterOrganization(InvitationId RegistrationId, TenantName Organ
             legalDocumentSource,
             AcceptedLegalTerms,
             AcceptedLegalVersion,
-            OrganizationName,
+            tenantName,
             identityProviderValue,
             subject,
             issuer);
@@ -204,7 +215,7 @@ public record RegisterOrganization(InvitationId RegistrationId, TenantName Organ
             return legalError;
         }
 
-        var events = CreateEvents(owner, email, issuer, options.Value.Registration, legalEvidence);
+        var events = CreateEvents(tenantName, owner, email, issuer, options.Value.Registration, legalEvidence);
         var append = await LegalAcceptanceEvidence.ForAppend(eventStore, RegistrationId, events, legalEvidence);
         return new EventsWithConcurrencyScopes(
             [.. append.Events, new EventForEventSourceId(quota.Key, new RegistrationQuotaConsumed())],
@@ -243,10 +254,10 @@ public record RegisterOrganization(InvitationId RegistrationId, TenantName Organ
         return null;
     }
 
-    List<object> CreateEvents(RegistrationOwner owner, Email email, IdentityIssuerEvidence issuer, RegistrationOptions options, LegalAcceptanceSnapshot legalEvidence)
+    List<object> CreateEvents(TenantName tenantName, RegistrationOwner owner, Email email, IdentityIssuerEvidence issuer, RegistrationOptions options, LegalAcceptanceSnapshot legalEvidence)
     {
         var recorded = new OrganizationRegistrationRecorded(
-            OrganizationName,
+            tenantName,
             owner.Subject.Value,
             owner.Provider,
             FirstName,
@@ -257,6 +268,7 @@ public record RegisterOrganization(InvitationId RegistrationId, TenantName Organ
         {
             IdentityProviderKey = issuer.Key,
             IdentityIssuer = issuer.IssuerValue,
+            DisplayName = ((string)OrganizationName).Trim(),
         };
         var events = new List<object>
         {

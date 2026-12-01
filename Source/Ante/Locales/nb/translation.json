@@ -81,7 +81,7 @@
     "registration": {
         "subtitle": "Registrer organisasjonen din",
         "organizationName": "Organisasjonsnavn",
-        "organizationNamePlaceholder": "EksempelAS",
+        "organizationNamePlaceholder": "Eksempel AS",
         "register": "Registrer organisasjon",
         "hostAppUrlUnavailable": "Organisasjonen er registrert, men vi finner ikke ut hvor vi skal sende deg videre. Kontakt brukerstøtte.",
         "startNewRegistration": "Registrer en annen organisasjon",
@@ -101,7 +101,7 @@
         "stepUserInformation": "Opplysninger om deg",
         "stepTermsConditions": "Vilkår og personvern",
         "organizationName": "Organisasjonsnavn",
-        "organizationNamePlaceholder": "EksempelAS",
+        "organizationNamePlaceholder": "Eksempel AS",
         "nameValidationUnavailable": "Vi kunne ikke sjekke navnet nå. Prøv igjen.",
         "firstName": "Fornavn",
         "firstNamePlaceholder": "Skriv inn fornavnet ditt",

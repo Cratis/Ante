@@ -20,6 +20,12 @@ public class a_started_registration : Specification
 {
     protected static readonly InvitationId RegistrationId = InvitationId.New();
     protected readonly CommandScenario<RegisterOrganization> Scenario = new();
+
+    /// <summary>
+    /// The claimed-name search, claiming nothing by default. A specification can claim one specific name
+    /// by configuring it before <c language="csharp">Because</c>; NSubstitute prefers the narrower setup.
+    /// </summary>
+    protected readonly IClaimedOrganizationNameSearch ClaimedNames = Substitute.For<IClaimedOrganizationNameSearch>();
     protected AnteOptions Options = new();
     protected CommandResult Result = null!;
 
@@ -30,9 +36,8 @@ public class a_started_registration : Specification
         // The scenario appends seeded events against its own deterministic clock, not the real one. Resolving
         // Provide()'s TimeProvider to that same clock keeps "now" consistent with what was just seeded.
         Scenario.Services.AddSingleton<TimeProvider>(Scenario.EventScenario.Time);
-        var names = Substitute.For<IClaimedOrganizationNameSearch>();
-        names.Contains(Arg.Any<string>()).Returns(false);
-        Scenario.Services.AddSingleton(names);
+        ClaimedNames.Contains(Arg.Any<string>()).Returns(false);
+        Scenario.Services.AddSingleton(ClaimedNames);
         var accessor = Substitute.For<IHttpContextAccessor>();
         accessor.HttpContext.Returns(new DefaultHttpContext
         {

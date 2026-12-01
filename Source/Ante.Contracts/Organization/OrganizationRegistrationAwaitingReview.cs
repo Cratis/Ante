@@ -32,4 +32,12 @@ public record OrganizationRegistrationAwaitingReview(
     MiddleName MiddleName,
     LastName LastName,
     Email Email,
-    IReadOnlyList<SignupContextEntry> SignupContext);
+    IReadOnlyList<SignupContextEntry> SignupContext)
+{
+    /// <summary>
+    /// Gets the organization name as the person typed it - what a reviewer should be shown.
+    /// <see cref="TenantName"/> stays the identifier that would be provisioned. Empty for a fact recorded
+    /// before this field existed, in which case the tenant name is the only name there is.
+    /// </summary>
+    public TenantDisplayName DisplayName { get; init; } = TenantDisplayName.NotSet;
+}

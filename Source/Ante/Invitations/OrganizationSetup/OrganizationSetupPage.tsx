@@ -113,7 +113,6 @@ export const OrganizationSetupPage = ({ invitationToken }: OrganizationSetupPage
                         isNameValidating={isNameValidating}
                         legal={displayedDocuments}
                         onShowDocument={legalDocuments.showDocument}
-                        onOrganizationName={handoff.captureOrganizationName}
                         onSuccess={async () => { handoff.markSubmitted(); }}
                     />
                 </LegalGatedForm>

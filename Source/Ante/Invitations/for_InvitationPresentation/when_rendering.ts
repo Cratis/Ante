@@ -56,7 +56,7 @@ vi.mock('../OrganizationSetup/useOrganizationSetupHandoff', () => ({
     useOrganizationSetupHandoff: () => ({
         hasStatus: true, phase: state.phase, errorMessages: [], hostOutcomeStatus: state.outcome, hostOutcomeReasonCode: '',
         checkHostOutcomeAgain: vi.fn(), continueToHost: vi.fn(), checkAgain: vi.fn(),
-        captureOrganizationName: vi.fn(), markSubmitted: vi.fn()
+        markSubmitted: vi.fn()
     })
 }));
 vi.mock('../../Legal/useFreshLegalDocuments', () => ({

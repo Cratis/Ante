@@ -47,7 +47,6 @@ vi.mock('../useOrganizationSetupHandoff', () => ({
         checkHostOutcomeAgain: () => state.calls.push('checkHostOutcomeAgain'),
         continueToHost: () => state.calls.push('continueToHost'),
         checkAgain: () => state.calls.push('checkAgain'),
-        captureOrganizationName: (name: string) => state.calls.push(`capture:${name}`),
         markSubmitted: () => state.calls.push('markSubmitted')
     })
 }));
@@ -227,17 +226,13 @@ describe('when the wizard form is shown', () => {
         (state.stepperProps!.isBusy as boolean).should.be.true;
     });
 
-    it('should capture the organization name before execution and keep the values', () => {
+    // The wizard used to hand the typed organization name to the hand-off before executing, and the
+    // redirect built the host hostname from it. The tenant is derived server-side now, so the typed name
+    // must not reach the redirect at all: the wizard has nothing to do before execution, and
+    // for_useHostRedirect/when_the_status_name_disappears covers where the redirect's name comes from.
+    it('should do nothing of its own before execution', () => {
         render();
-        const values = { organizationName: 'Acme' };
-        ((state.stepperProps!.onBeforeExecute as (v: unknown) => unknown)(values) === values).should.be.true;
-        state.calls.should.deep.equal(['capture:Acme']);
-    });
-
-    it('should capture an empty name when none was entered', () => {
-        render();
-        (state.stepperProps!.onBeforeExecute as (v: unknown) => unknown)({});
-        state.calls.should.deep.equal(['capture:']);
+        (state.stepperProps!.onBeforeExecute === undefined).should.be.true;
     });
 
     it('should mark the hand-off submitted when the command succeeds', async () => {

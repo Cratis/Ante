@@ -18,12 +18,23 @@ export type HostRedirectOptions = {
 /**
  * Sends the person to the host application once onboarding published and the gate permits handoff.
  * @param options The gate, the known organization name and the destination-failure message.
- * @returns The destination failures, the organization-name capture and the navigation action.
+ * @returns The destination failures and the navigation action.
  */
 export const useHostRedirect = ({ gate, statusOrganizationName, hostAppUnavailableMessage }: HostRedirectOptions) => {
     const [hostUrlResult] = HostUrl.use();
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
-    const organizationNameRef = useRef('');
+
+    // The last organization name the server reported. The status query can momentarily answer without one -
+    // a refreshed subscription, a status result arriving before the name is projected - and the redirect
+    // would then have nowhere to go even though setup has published. Remembering the server's own last
+    // answer keeps the destination resolvable without introducing a second source for it: the name the
+    // person typed is a display name, and the tenant the host provisions is derived from it server-side,
+    // so the client must never build the hostname out of what was typed into the field.
+    const lastReportedNameRef = useRef('');
+
+    useEffect(() => {
+        if (statusOrganizationName) lastReportedNameRef.current = statusOrganizationName;
+    }, [statusOrganizationName]);
 
     const navigateToHost = useCallback(() => {
         if (gate !== 'redirectAutomatically') return;
@@ -32,7 +43,7 @@ export const useHostRedirect = ({ gate, statusOrganizationName, hostAppUnavailab
             return;
         }
 
-        const organizationName = statusOrganizationName || organizationNameRef.current;
+        const organizationName = statusOrganizationName || lastReportedNameRef.current;
         if (!organizationName) return;
 
         try {
@@ -55,7 +66,6 @@ export const useHostRedirect = ({ gate, statusOrganizationName, hostAppUnavailab
 
     return {
         errorMessages,
-        navigateToHost,
-        captureOrganizationName: (organizationName: string) => { organizationNameRef.current = organizationName; }
+        navigateToHost
     };
 };

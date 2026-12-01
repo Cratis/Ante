@@ -49,11 +49,22 @@ public class an_onboarding_history : a_running_ante
     protected readonly Guid Reissued = NewInvitationId();
     protected readonly Guid Revoked = NewInvitationId();
 
-    protected readonly string CreatedName = Name("Created");
+    /// <summary>
+    /// The invited organization's name as the invitee types it - with spaces, which the organization name
+    /// field accepts as free text. The history therefore contains one tenant name that was derived rather
+    /// than typed, so a replay has to reproduce the derived form it stored.
+    /// </summary>
+    protected readonly string CreatedTypedName = TypedName("Created");
     protected readonly string ReservedName = Name("Reserved");
     protected readonly string ReleasedName = Name("Released");
     protected readonly string ReclaimedName = Name("Reclaimed");
     protected readonly string RegisteredThenReleasedName = Name("Unclaimed");
+
+    /// <summary>
+    /// The tenant name <see cref="CreatedTypedName"/> derives - spelled out here rather than derived, so the
+    /// replay assertions compare against a value the production derivation did not produce.
+    /// </summary>
+    protected string CreatedName => CreatedTypedName.Replace(' ', '-');
 
     protected override bool SigningKeyConfigured => false;
 
@@ -112,7 +123,7 @@ public class an_onboarding_history : a_running_ante
         await Exchange(await Invite(Host, Created, CreateInvitation()), creator);
         await ExecuteOnceProjected(
             "/api/invitations/organization-setup",
-            new { invitationId = Created, organizationName = CreatedName, firstName = "Ada", middleName = "Byron", lastName = "Lovelace", acceptedLegalTerms = true, acceptedLegalVersion = LegalVersion },
+            new { invitationId = Created, organizationName = CreatedTypedName, firstName = "Ada", middleName = "Byron", lastName = "Lovelace", acceptedLegalTerms = true, acceptedLegalVersion = LegalVersion },
             creator);
 
         await Host.Publish(ReservedName, new OrganizationNameReserved(ReservedName));
@@ -217,6 +228,12 @@ public class an_onboarding_history : a_running_ante
     }
 
     static string Name(string prefix) => $"{prefix}-{Guid.NewGuid():N}"[..20];
+
+    /// <summary>
+    /// A name with spaces in it, the way a person types one. Two spaces, nothing else derivation touches,
+    /// and no trailing padding - so the tenant name it derives is the same string with hyphens.
+    /// </summary>
+    static string TypedName(string prefix) => $"{$"{prefix} {Guid.NewGuid():N}"[..14]} Corp";
 
     static async Task<IReadOnlyList<AppendedEvent>> All(IEventSequence sequence) =>
         [.. await sequence.GetFromSequenceNumber(EventSequenceNumber.First)];

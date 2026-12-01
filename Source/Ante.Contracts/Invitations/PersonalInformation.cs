@@ -131,6 +131,37 @@ public record TenantName(string Value) : ConceptAs<string>(Value)
 }
 
 /// <summary>
+/// Represents the organization name as the person typed it, carried alongside the <see cref="TenantName"/>
+/// derived from it. Display only: never an identifier, never matched against, never used to compose a
+/// namespace, a database name or a URL. Two organizations may carry the same display name.
+/// </summary>
+/// <remarks>
+/// Deliberately not <c language="csharp">[PII]</c>: it is the name of an organization, carrying the same exposure
+/// <see cref="TenantName"/> already does today, so it adds no personal-data classification and no erasure
+/// obligation. Stated here so a reviewer confirms that rather than assuming it.
+/// </remarks>
+/// <param name="Value">The underlying value.</param>
+public record TenantDisplayName(string Value) : ConceptAs<string>(Value)
+{
+    /// <summary>
+    /// Represents an unset <see cref="TenantDisplayName"/>.
+    /// </summary>
+    public static readonly TenantDisplayName NotSet = new(string.Empty);
+
+    /// <summary>
+    /// Implicitly converts a <see cref="string"/> to a <see cref="TenantDisplayName"/>.
+    /// </summary>
+    /// <param name="value">The value to convert from.</param>
+    public static implicit operator TenantDisplayName(string value) => new(value);
+
+    /// <summary>
+    /// Implicitly converts a <see cref="TenantDisplayName"/> to its underlying <see cref="string"/> value.
+    /// </summary>
+    /// <param name="name">The value to convert from.</param>
+    public static implicit operator string(TenantDisplayName name) => name.Value;
+}
+
+/// <summary>
 /// Represents the name of the identity provider a person authenticated with (e.g. resolved from the
 /// <c language="csharp">iss</c> claim). Named with the <c language="csharp">Name</c> suffix - like its sibling concepts <see cref="TenantName"/>
 /// and <see cref="RoleName"/> - because <c language="csharp">Cratis.Arc.Identity</c> already defines its own unrelated

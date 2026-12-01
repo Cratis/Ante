@@ -1,8 +1,7 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using System.Globalization;
-using System.Text;
+using Ante.Organization;
 using Ante.Resources;
 using FluentValidation;
 
@@ -15,11 +14,9 @@ namespace Ante.Invitations;
 /// <remarks>
 /// Real names worldwide use far more than the Latin alphabet, so the rules are deliberately inclusive:
 /// diacritics, combining marks, non-Latin scripts, apostrophes, hyphens, and the zero-width joiner and
-/// non-joiner some scripts need to render the correct letterforms all pass. What is rejected is
-/// narrower and chosen for a concrete reason rather than by exclusion: control characters, and the
-/// Unicode "format" characters that override how text direction is displayed - which have no
-/// legitimate place in a personal name and could otherwise make a name render differently than it is
-/// stored.
+/// non-joiner some scripts need to render the correct letterforms all pass. Which characters are refused,
+/// and why, is defined once in <see cref="DisallowedTextCharacters"/> - shared with the organization name,
+/// so the fields a person types into one wizard cannot drift apart.
 /// <para>
 /// The length limit is expressed in UTF-16 code units - the same unit JavaScript's
 /// <c language="csharp">string.length</c> uses - so client and server agree on the unit without a separate client-side
@@ -51,7 +48,7 @@ public static class PersonalNameValidation
         rule
             .Must(value => value is null || value.Length <= MaximumLength)
                 .WithMessage(_ => Messages.Format("NameLength", Messages.Get(fieldLabel.Replace(" name", "Name", StringComparison.Ordinal)), MaximumLength))
-            .Must(value => value is null || BeFreeOfDisallowedCharacters(value))
+            .Must(value => value is null || DisallowedTextCharacters.AreAbsentFrom(value))
                 .WithMessage(_ => Messages.Format("NameCharacters", Messages.Get(fieldLabel.Replace(" name", "Name", StringComparison.Ordinal))));
 
     /// <summary>
@@ -67,30 +64,4 @@ public static class PersonalNameValidation
             .Must(value => !string.IsNullOrWhiteSpace(value))
                 .WithMessage(_ => Messages.Format("NameRequired", Messages.Get(fieldLabel.Replace(" name", "Name", StringComparison.Ordinal))))
             .MustBeAValidName(fieldLabel);
-
-    /// <summary>
-    /// Determines whether a name is free of Unicode control characters and of "format" characters
-    /// other than the zero-width joiner/non-joiner - so a legitimate combining sequence or ligature
-    /// joiner passes, while a bidirectional-override character or a raw control character does not.
-    /// </summary>
-    /// <param name="value">The value to check.</param>
-    /// <returns>True if the value contains no disallowed character; otherwise false.</returns>
-    static bool BeFreeOfDisallowedCharacters(string value)
-    {
-        foreach (var rune in value.EnumerateRunes())
-        {
-            var category = Rune.GetUnicodeCategory(rune);
-            if (category == UnicodeCategory.Control)
-            {
-                return false;
-            }
-
-            if (category == UnicodeCategory.Format && rune.Value is not (0x200C or 0x200D))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }

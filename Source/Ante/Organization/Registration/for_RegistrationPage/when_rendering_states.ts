@@ -73,7 +73,6 @@ vi.mock('../../../Invitations/OrganizationSetup/useOrganizationSetupHandoff', ()
         hasStatus: state.hasStatus, phase: state.phase, errorMessages: state.errors,
         hostOutcomeStatus: 2, hostOutcomeReasonCode: '', hostOutcomeRequiresNewInvitation: false,
         checkAgain: () => state.calls.push('checkAgain'),
-        captureOrganizationName: (name: string) => state.calls.push(`capture:${name}`),
         markSubmitted: () => state.calls.push('markSubmitted')
     })
 }));
@@ -284,11 +283,14 @@ describe('when the wizard form is shown', () => {
         (state.stepperProps!.isBusy as boolean).should.be.false;
     });
 
-    it('should capture the organization name and the signup context before execution', () => {
+    // The typed organization name is no longer captured for the redirect - the tenant is derived
+    // server-side, and for_useHostRedirect/when_the_status_name_disappears covers where the redirect's
+    // name comes from. The signup context is still attached here, and still is the only thing attached.
+    it('should attach the signup context before execution and nothing else', () => {
         renderStarted();
         const values: { organizationName?: string; signupContext?: unknown } = { organizationName: 'Acme' };
         ((state.stepperProps!.onBeforeExecute as (v: unknown) => unknown)(values) === values).should.be.true;
-        state.calls.should.deep.equal(['capture:Acme']);
+        state.calls.should.deep.equal([]);
         values.signupContext!.should.deep.equal([{ key: 'campaign', value: 'spring' }]);
     });
 

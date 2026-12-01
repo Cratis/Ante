@@ -27,8 +27,6 @@ type OrganizationSetupWizardProps = {
     legal: { isConfigured: boolean; version: string };
     /** Opens a legal document. */
     onShowDocument: (kind: LegalDocumentKind) => void;
-    /** Records the organization name at submit time. */
-    onOrganizationName: (organizationName: string) => void;
     /** Called once the command succeeded. */
     onSuccess: () => Promise<void>;
 };
@@ -39,7 +37,7 @@ type OrganizationSetupWizardProps = {
  * @param props The command wiring, the name validation and the legal document settings.
  * @returns The wizard.
  */
-export const OrganizationSetupWizard = ({ invitationKey, initialValues, nameValidation, isNameValidating, legal, onShowDocument, onOrganizationName, onSuccess }: OrganizationSetupWizardProps) => (
+export const OrganizationSetupWizard = ({ invitationKey, initialValues, nameValidation, isNameValidating, legal, onShowDocument, onSuccess }: OrganizationSetupWizardProps) => (
     <CommandStepper<SetupOrganization>
         key={invitationKey}
         command={SetupOrganization}
@@ -51,10 +49,6 @@ export const OrganizationSetupWizard = ({ invitationKey, initialValues, nameVali
         onFieldChange={nameValidation.onFieldChange}
         okLabel={strings.organizationSetup.setupOrganization}
         initialValues={initialValues}
-        onBeforeExecute={(values) => {
-            onOrganizationName(values.organizationName ?? '');
-            return values;
-        }}
         onSuccess={onSuccess}
     >
         <StepperPanel header={strings.organizationSetup.stepOrganization}>

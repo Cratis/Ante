@@ -37,7 +37,10 @@ for (const journey of journeys) {
 }
 
 for (const journey of journeys.filter(journey => journey.namesOrganization)) {
-    test(`${journey.name} refuses an organization name the host cannot use until it is corrected`, async ({ page, context }, testInfo) => {
+    // A space is free text now and derived away server-side, so the character the server still refuses is
+    // the one the form's own checks cannot catch: a text-direction override. The server owning the
+    // character rule is what this keeps covered.
+    test(`${journey.name} refuses an organization name it cannot store safely until it is corrected`, async ({ page, context }, testInfo) => {
         const s = english.strings;
         const opened = await journey.open(context, 'plain');
         const values = newValues();
@@ -45,10 +48,10 @@ for (const journey of journeys.filter(journey => journey.namesOrganization)) {
         const eventSourceId = await start(page, journey, opened, steps[0]);
 
         const name = stepRegion(page, steps[0]).getByRole('textbox', { name: steps[0].fields[0].label, exact: true });
-        await name.fill(`${values.organizationName} Corp`);
+        await name.fill(`${values.organizationName}${directionOverride}Corp`);
 
         // The server's verdict is shown next to the field and announced, and holds the wizard on this step.
-        const refusal = /cannot contain spaces/;
+        const refusal = /control or text-direction-override/;
         await expect(stepRegion(page, steps[0]).getByText(refusal).first()).toBeVisible();
         await expect(page.getByRole('status').filter({ hasText: refusal })).toHaveCount(1);
         await expect(page.getByRole('button', { name: s.components.stepper.next, exact: true })).toBeDisabled();

@@ -2,7 +2,7 @@
 <root>
   <data name="OrganizationNameRequired" xml:space="preserve"><value>Organization name is required.</value></data>
   <data name="OrganizationNameLength" xml:space="preserve"><value>Organization name cannot be longer than {0} characters.</value></data>
-  <data name="OrganizationNameCharacters" xml:space="preserve"><value>Organization name cannot contain spaces or any of these characters: / \ . " $ * &lt; &gt; : | ? +</value></data>
+  <data name="OrganizationNameCharacters" xml:space="preserve"><value>Organization name cannot contain control or text-direction-override characters.</value></data>
   <data name="OrganizationNameExists" xml:space="preserve"><value>An organization with this name already exists.</value></data>
   <data name="OrganizationNameInUse" xml:space="preserve"><value>Organization name is already in use.</value></data>
   <data name="NameRequired" xml:space="preserve"><value>{0} is required.</value></data>
