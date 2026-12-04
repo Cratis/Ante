@@ -1,0 +1,15 @@
+/* Copyright (c) Cratis. All rights reserved. */
+/* Licensed under the MIT license. See LICENSE file in the project root for full license information. */
+
+.sign-out {
+    margin: 0;
+    padding: 1rem 2.5rem 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-color-secondary);
+}
+
+.sign-out__link {
+    color: var(--primary-color-text, var(--primary-color));
+    text-decoration: underline;
+}

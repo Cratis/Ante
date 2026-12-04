@@ -7,6 +7,7 @@ import { useBrandLogo } from '../../Branding/useBrandLogo';
 import { useTrustedBrandingStyles } from '../../Branding/useTrustedBrandingStyles';
 import { GetConfiguration, type InvitationPageContent } from '../../Configuration/Configuration';
 import { InvitationContentDetails } from '../InvitationContentDetails';
+import { SignOutLink } from '../../SignOut/SignOutLink';
 import { DisplayPreferencesMenu } from '../../DisplayPreferences/DisplayPreferencesMenu';
 import './UserSetupPage.css';
 
@@ -38,6 +39,7 @@ export const UserSetupFrame = ({ children, content }: UserSetupFrameProps) => {
                     <InvitationContentDetails content={content} />
                 </div>
                 {children}
+                <SignOutLink />
             </main>
         </div>
     );

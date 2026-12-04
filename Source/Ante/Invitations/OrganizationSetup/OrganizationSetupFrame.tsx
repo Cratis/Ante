@@ -7,6 +7,7 @@ import { useBrandLogo } from '../../Branding/useBrandLogo';
 import { useTrustedBrandingStyles } from '../../Branding/useTrustedBrandingStyles';
 import { GetConfiguration, type InvitationPageContent } from '../../Configuration/Configuration';
 import { InvitationContentDetails } from '../InvitationContentDetails';
+import { SignOutLink } from '../../SignOut/SignOutLink';
 import { DisplayPreferencesMenu } from '../../DisplayPreferences/DisplayPreferencesMenu';
 import './OrganizationSetupPage.css';
 
@@ -39,6 +40,7 @@ export const OrganizationSetupFrame = ({ children, subtitle, content }: Organiza
                     <InvitationContentDetails content={content} />
                 </div>
                 {children}
+                <SignOutLink />
             </main>
         </div>
     );
