@@ -151,6 +151,15 @@ A registration is decided once. A decision for a registration that was completed
 - Bound abuse with `Ante:Registration:MaxPerIdentity`/`Window` and `RequestsPerMinutePerClient` (see [Security and trust](./security.md#self-service-registration-limits)).
 - Configure `Ante:HostOutcomeUrl` so the new owner waits on a completion screen until your provisioning succeeds, instead of arriving before the organization exists.
 
+## Let people sign out
+
+Every lobby page a signed-in person can reach (the invitation, organization setup and registration pages, and the
+render-recovery screen) ends with a **Sign out** link to the proxy's logout endpoint, `/.cratis/logout?redirect=%2F`.
+Without it a person who signed in with the wrong account has no way off the page. The link is plain navigation, so the
+proxy has to expose `/.cratis/logout` on the lobby's host. AuthProxy does by default, and for an OIDC session it also
+ends the identity provider's session; register `/.cratis/logout/callback` as an allowed post-logout redirect URI at the
+provider (see AuthProxy's *Logout* guide). Landing on `/` after logout sends the person to the proxy's sign-in.
+
 ## Audience routing
 
 By default a lobby receives everything a host store publishes to its outbox. A host that runs several lobbies, or an operator that serves many products, addresses each request to one lobby instead. Chronicle carries the address as the `audience` named tag on the event; Ante filters on it and replies to whoever asked. Nothing changes for a host that does not use it.

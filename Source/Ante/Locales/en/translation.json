@@ -64,7 +64,12 @@
     "renderRecovery": {
         "title": "Something went wrong",
         "message": "This page ran into a problem it could not recover from on its own. Reloading usually fixes it.",
-        "reload": "Reload"
+        "reload": "Reload",
+        "signOut": "Sign out"
+    },
+    "signOut": {
+        "prompt": "Signed in with the wrong account?",
+        "label": "Sign out"
     },
     "legal": {
         "acceptance": "I have read and accept the {termsAndConditions} and the {privacyPolicy}.",

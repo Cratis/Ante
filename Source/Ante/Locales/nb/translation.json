@@ -64,7 +64,12 @@
     "renderRecovery": {
         "title": "Noe gikk galt",
         "message": "Det oppstod et problem på denne siden som ikke kunne løses automatisk. Det hjelper som regel å laste siden på nytt.",
-        "reload": "Last siden på nytt"
+        "reload": "Last siden på nytt",
+        "signOut": "Logg ut"
+    },
+    "signOut": {
+        "prompt": "Logget inn med feil konto?",
+        "label": "Logg ut"
     },
     "legal": {
         "acceptance": "Jeg har lest og godtar {termsAndConditions} og {privacyPolicy}.",

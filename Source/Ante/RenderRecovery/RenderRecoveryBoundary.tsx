@@ -64,6 +64,8 @@ export class RenderRecoveryBoundary extends Component<RenderRecoveryBoundaryProp
                 <button type='button' className='render-recovery__action' onClick={() => window.location.reload()}>
                     {s.reload}
                 </button>
+                {/* Plain anchor to the proxy's logout: it must work whichever part of the page failed. */}
+                <a className='render-recovery__sign-out' href='/.cratis/logout?redirect=%2F'>{s.signOut}</a>
             </div>
         );
     }
