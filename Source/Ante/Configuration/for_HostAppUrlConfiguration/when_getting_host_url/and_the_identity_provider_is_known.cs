@@ -3,6 +3,8 @@
 
 #if DEBUG
 using Ante.Invitations.Accepting;
+using Ante.Invitations.Issuing;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
 namespace Ante.Configuration.for_HostAppUrlConfiguration.when_getting_host_url;
@@ -16,8 +18,9 @@ public class and_the_identity_provider_is_known : Specification
         var options = Options.Create(new AnteOptions { HostAppUrl = "https://{tenant}.example.com/" });
         var signedInIdentity = Substitute.For<ISignedInIdentity>();
         signedInIdentity.ResolveProvider().Returns((IdentityProviderName)"GitHub");
-
-        _result = HostAppUrlConfiguration.HostUrl(options, signedInIdentity);
+        var envelopes = Substitute.For<IExpectedAccountEnvelopeIssuer>();
+        envelopes.Issue(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string?>()).Returns((string?)null);
+        _result = HostAppUrlConfiguration.HostUrl(options, signedInIdentity, new HttpContextAccessor { HttpContext = new DefaultHttpContext() }, envelopes);
     }
 
     [Fact] void should_carry_the_configured_host_url() => Assert.Equal("https://{tenant}.example.com/", _result.HostAppUrl);

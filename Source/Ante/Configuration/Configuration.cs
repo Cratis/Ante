@@ -1,7 +1,11 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
+using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Ante.Invitations.Accepting;
+using Ante.Invitations.Issuing;
+using Microsoft.AspNetCore.Http;
 
 namespace Ante.Configuration;
 
@@ -12,10 +16,11 @@ namespace Ante.Configuration;
 /// <param name="SignInPath">
 /// The path on the host application that signs the current user in with the provider they are already
 /// using here, so crossing from the lobby to the host is a silent round trip instead of a second
-/// provider selection. The root path when the provider is unknown.
+/// provider selection. The root path when the provider is unknown. It names the signed-in account to the host's
+/// sign-in, so a browser holding several accounts at the provider does not silently hand the host a different one.
 /// </param>
 [ReadModel]
-public record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
+public partial record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
 {
     /// <summary>
     /// Returns the <see cref="HostAppUrlConfiguration"/> based on the provided <see cref="AnteOptions"/>
@@ -23,11 +28,21 @@ public record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
     /// </summary>
     /// <param name="options">The Ante options.</param>
     /// <param name="signedInIdentity">The identity the user is signed in with for this request.</param>
+    /// <param name="httpContextAccessor">The current request, for the account AuthProxy forwarded.</param>
+    /// <param name="envelopes">Issues the envelope naming the expected account, when the check is enabled.</param>
     /// <returns>A <see cref="HostAppUrlConfiguration"/> instance.</returns>
-    public static HostAppUrlConfiguration HostUrl(IOptions<AnteOptions> options, ISignedInIdentity signedInIdentity) =>
+    public static HostAppUrlConfiguration HostUrl(
+        IOptions<AnteOptions> options,
+        ISignedInIdentity signedInIdentity,
+        IHttpContextAccessor httpContextAccessor,
+        IExpectedAccountEnvelopeIssuer envelopes) =>
         new(
             options.Value.HostAppUrl,
-            SignInPathFor(signedInIdentity.ResolveProvider()));
+            SignInPathFor(signedInIdentity.ResolveProvider(), httpContextAccessor.HttpContext?.User, envelopes));
+
+    // The values AuthProxy accepts as a login hint; anything else it answers with 400, so it is left out instead.
+    [GeneratedRegex("^[A-Za-z0-9._+@-]{1,256}$")]
+    private static partial Regex AcceptedLoginHint();
 
     // The host is commonly fronted by its own authentication proxy with its own session, so a plain
     // redirect can land on its provider-selection page - a second manual sign-in right after the person
@@ -36,10 +51,36 @@ public record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
     // interaction. The scheme is the provider name lowercased with dashes - the same derivation a
     // Cratis AuthProxy deployment uses. An unknown provider falls back to the root, which behaves
     // exactly as a plain redirect would.
-    static string SignInPathFor(string? identityProvider) =>
-        string.IsNullOrWhiteSpace(identityProvider)
-            ? "/"
-            : $"/.cratis/login/{Uri.EscapeDataString(identityProvider.Trim().ToLowerInvariant().Replace(' ', '-'))}?returnUrl=%2F";
+    //
+    // The provider then returns whichever of its accounts the browser is signed in to, which is not necessarily the
+    // one used here. login_hint steers it to the same account, and, when the hand-off check is enabled, the signed
+    // expected_account makes the host's AuthProxy refuse any other account instead of signing it in.
+    static string SignInPathFor(string? identityProvider, ClaimsPrincipal? user, IExpectedAccountEnvelopeIssuer envelopes)
+    {
+        if (string.IsNullOrWhiteSpace(identityProvider))
+        {
+            return "/";
+        }
+
+        var path = $"/.cratis/login/{Uri.EscapeDataString(identityProvider.Trim().ToLowerInvariant().Replace(' ', '-'))}?returnUrl=%2F";
+        var email = user?.FindFirstValue("email");
+        var hint = email is not null && AcceptedLoginHint().IsMatch(email) ? email : null;
+        if (hint is not null)
+        {
+            path += $"&login_hint={Uri.EscapeDataString(hint)}";
+        }
+
+        var envelope = envelopes.Issue(
+            user?.FindFirstValue("urn:cratis:identity:provider-key") ?? string.Empty,
+            user?.FindFirstValue("urn:cratis:identity:subject") ?? string.Empty,
+            hint);
+        if (envelope is not null)
+        {
+            path += $"&expected_account={Uri.EscapeDataString(envelope)}";
+        }
+
+        return path;
+    }
 }
 
 /// <summary>

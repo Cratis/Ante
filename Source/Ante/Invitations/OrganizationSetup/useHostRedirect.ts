@@ -46,14 +46,27 @@ export const useHostRedirect = ({ gate, statusOrganizationName, hostAppUnavailab
         const organizationName = statusOrganizationName || lastReportedNameRef.current;
         if (!organizationName) return;
 
-        try {
-            const config = hostUrlResult.data;
-            window.location.href = resolveHostAppRedirectUrl(config.hostAppUrl, organizationName, config.signInPath);
-        } catch {
-            // A malformed host configuration must present as a recoverable destination failure, not a
-            // crashed page - setup already published, so the person's information was not lost.
-            setErrorMessages([hostAppUnavailableMessage]);
+        const go = (config: { hostAppUrl: string, signInPath: string }) => {
+            try {
+                window.location.href = resolveHostAppRedirectUrl(config.hostAppUrl, organizationName, config.signInPath);
+            } catch {
+                // A malformed host configuration must present as a recoverable destination failure, not a
+                // crashed page - setup already published, so the person's information was not lost.
+                setErrorMessages([hostAppUnavailableMessage]);
+            }
+        };
+
+        const config = hostUrlResult.data;
+        if (!config.signInPath?.includes('expected_account=')) {
+            go(config);
+            return;
         }
+
+        // The path names the expected account in an envelope that lives only minutes, and setup can take longer
+        // than that. Ask for a fresh one right before leaving; the host refuses an expired envelope.
+        new HostUrl().perform()
+            .then(fresh => go(fresh.isSuccess ? fresh.data : config))
+            .catch(() => go(config));
     }, [gate, hostUrlResult, statusOrganizationName, hostAppUnavailableMessage]);
 
     useEffect(() => {

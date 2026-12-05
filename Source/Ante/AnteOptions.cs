@@ -89,6 +89,15 @@ public class AnteOptions
     public string HostAppUrl { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the hand-off to the host names the account that signed in here, in a
+    /// short-lived envelope signed with the invitation signing key, so the host's AuthProxy refuses a sign-in that comes
+    /// back as a different account at the same provider. Enable it only together with the host AuthProxy's
+    /// expected-account check (<c language="text">Cratis:AuthProxy:SignIn:ExpectedAccount</c>): a host without the
+    /// check refuses the envelope.
+    /// </summary>
+    public bool ExpectedAccountHandOff { get; set; }
+
+    /// <summary>
     /// Gets or sets the URL of the logo to display in the lobby.
     /// When empty, a generic Ante wordmark is used.
     /// This value can be overridden by mounting a file into the container.
