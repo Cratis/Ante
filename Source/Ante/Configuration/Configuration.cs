@@ -2,7 +2,6 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System.Security.Claims;
-using System.Text.RegularExpressions;
 using Ante.Invitations.Accepting;
 using Ante.Invitations.Issuing;
 using Microsoft.AspNetCore.Http;
@@ -20,7 +19,7 @@ namespace Ante.Configuration;
 /// sign-in, so a browser holding several accounts at the provider does not silently hand the host a different one.
 /// </param>
 [ReadModel]
-public partial record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
+public record HostAppUrlConfiguration(string HostAppUrl, string SignInPath)
 {
     /// <summary>
     /// Returns the <see cref="HostAppUrlConfiguration"/> based on the provided <see cref="AnteOptions"/>
@@ -41,8 +40,8 @@ public partial record HostAppUrlConfiguration(string HostAppUrl, string SignInPa
             SignInPathFor(signedInIdentity.ResolveProvider(), httpContextAccessor.HttpContext?.User, envelopes));
 
     // The values AuthProxy accepts as a login hint; anything else it answers with 400, so it is left out instead.
-    [GeneratedRegex("^[A-Za-z0-9._+@-]{1,256}$")]
-    private static partial Regex AcceptedLoginHint();
+    static bool IsAcceptedLoginHint(string value) =>
+        value.Length is > 0 and <= 256 && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '+' or '@' or '-');
 
     // The host is commonly fronted by its own authentication proxy with its own session, so a plain
     // redirect can land on its provider-selection page - a second manual sign-in right after the person
@@ -64,7 +63,7 @@ public partial record HostAppUrlConfiguration(string HostAppUrl, string SignInPa
 
         var path = $"/.cratis/login/{Uri.EscapeDataString(identityProvider.Trim().ToLowerInvariant().Replace(' ', '-'))}?returnUrl=%2F";
         var email = user?.FindFirstValue("email");
-        var hint = email is not null && AcceptedLoginHint().IsMatch(email) ? email : null;
+        var hint = email is not null && IsAcceptedLoginHint(email) ? email : null;
         if (hint is not null)
         {
             path += $"&login_hint={Uri.EscapeDataString(hint)}";
