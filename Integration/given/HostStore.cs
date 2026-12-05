@@ -29,6 +29,10 @@ public sealed class HostStore : IAsyncDisposable
         typeof(Ante.Contracts.Onboarding.OnboardingProvisioningConfirmed),
     ];
 
+    // Every request the host sends is addressed to the lobby, and the lobby addresses its replies back to the host.
+    public const string LobbyAudience = "lobby";
+    public const string HostAudience = "host";
+
     readonly ChronicleClient _client;
     readonly IEventStore _store;
     readonly string _anteStore;
@@ -73,6 +77,7 @@ public sealed class HostStore : IAsyncDisposable
             anteStore,
             definition =>
             {
+                definition.ForAudience(HostAudience);
                 foreach (var type in _outboundContracts)
                 {
                     definition.WithEventType(type.GetEventType().Id);
@@ -85,6 +90,7 @@ public sealed class HostStore : IAsyncDisposable
     public async Task Publish(Guid invitationId, object @event, Guid? subject = default, Guid? correlationId = default)
     {
         var appendedSubject = subject is null ? null : new Subject(subject.Value.ToString());
+        using var addressed = Addressed();
         var result = correlationId is null
             ? await Outbox.Append(invitationId.ToString(), @event, subject: appendedSubject)
             : await Outbox.Append(invitationId.ToString(), @event, correlationId: correlationId.Value, subject: appendedSubject);
@@ -94,7 +100,13 @@ public sealed class HostStore : IAsyncDisposable
         }
     }
 
-    public Task Publish(string rawEventSourceId, object @event) => Outbox.Append(rawEventSourceId, @event);
+    public async Task Publish(string rawEventSourceId, object @event)
+    {
+        using var addressed = Addressed();
+        await Outbox.Append(rawEventSourceId, @event);
+    }
+
+    static IDisposable Addressed() => new Scopes(EventTags.Audience(LobbyAudience), EventTags.Scope(Ante.Contracts.AudienceTags.From, HostAudience));
 
     /// <summary>
     /// Everything Ante has delivered to this host for one event source, in delivery order.
@@ -150,5 +162,16 @@ public sealed class HostStore : IAsyncDisposable
     {
         await _store.Subscriptions.Unsubscribe(new EventStoreSubscriptionId(_anteStore));
         _client.Dispose();
+    }
+
+    sealed class Scopes(params IDisposable[] scopes) : IDisposable
+    {
+        public void Dispose()
+        {
+            foreach (var scope in scopes.Reverse())
+            {
+                scope.Dispose();
+            }
+        }
     }
 }

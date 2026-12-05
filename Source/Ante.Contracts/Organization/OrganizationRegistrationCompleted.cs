@@ -18,6 +18,7 @@ namespace Ante.Contracts.Organization;
 /// deserializes with all three empty.
 /// </remarks>
 [EventType(generation: 3)]
+[Audience]
 public record OrganizationRegistrationCompleted
 {
     /// <summary>

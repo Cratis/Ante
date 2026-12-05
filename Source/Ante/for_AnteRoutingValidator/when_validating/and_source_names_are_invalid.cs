@@ -22,7 +22,7 @@ public class and_source_names_are_invalid : Specification
         {
             stores.Add(second);
         }
-        var options = new AnteOptions { EventStore = ownStore, HostStores = stores };
+        var options = new AnteOptions { EventStore = ownStore, HostStores = stores, Audience = "lobby", OperatorAudience = "operator" };
         Assert.Throws<AnteHostStoresInvalid>(() => AnteRoutingValidator.Validate(options));
     }
 }

@@ -7,24 +7,21 @@ namespace Ante.for_AnteRoutingValidator.when_validating;
 public class and_the_audience_is_invalid : Specification
 {
     [Theory]
-    [InlineData("  ", null)]
-    [InlineData(" lobby", null)]
-    [InlineData(null, "  ")]
-    [InlineData(null, "operator ")]
-    void should_reject_blank_or_padded_audiences(string? audience, string? operatorAudience)
+    [InlineData(null, "operator")]
+    [InlineData("", "operator")]
+    [InlineData("  ", "operator")]
+    [InlineData(" lobby", "operator")]
+    [InlineData("lobby", null)]
+    [InlineData("lobby", "")]
+    [InlineData("lobby", "  ")]
+    [InlineData("lobby", "operator ")]
+    void should_reject_missing_blank_or_padded_audiences(string? audience, string? operatorAudience)
     {
         var options = new AnteOptions { Audience = audience, OperatorAudience = operatorAudience };
         Assert.Throws<AnteAudienceInvalid>(() => AnteRoutingValidator.Validate(options));
     }
 
-    [Theory]
-    [InlineData(null, null)]
-    [InlineData("", "")]
-    [InlineData("lobby", "operator")]
-    void should_accept_unset_empty_and_named_audiences(string? audience, string? operatorAudience)
-    {
-        var options = new AnteOptions { Audience = audience, OperatorAudience = operatorAudience };
-        AnteRoutingValidator.Validate(options);
-    }
+    [Fact]
+    void should_accept_named_audiences() => AnteRoutingValidator.Validate(new AnteOptions { Audience = "lobby", OperatorAudience = "operator" });
 }
 #endif

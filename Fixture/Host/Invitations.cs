@@ -48,6 +48,7 @@ public sealed class Invitations : IDisposable
 
         await _store.Subscriptions.Subscribe(new EventStoreSubscriptionId(_anteStore), _anteStore, definition =>
         {
+            definition.ForAudience("host");
             foreach (var type in _outboundContracts)
             {
                 definition.WithEventType(type.GetEventType().Id);
@@ -65,6 +66,9 @@ public sealed class Invitations : IDisposable
 
     public async Task Publish(Guid id, object @event)
     {
+        // Addressed to the lobby (Ante__Audience in compose.yml); the lobby replies to the host (Ante__OperatorAudience).
+        using var lobby = EventTags.Audience("lobby");
+        using var host = EventTags.Scope("from", "host");
         var result = await _store.GetEventSequence(EventSequenceId.Outbox).Append(id.ToString("D"), @event);
         if (!result.IsSuccess)
         {

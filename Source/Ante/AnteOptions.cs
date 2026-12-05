@@ -41,15 +41,15 @@ public class AnteOptions
     public string? InboxSourceStore { get; set; }
 
     /// <summary>
-    /// Gets or sets this lobby's audience identity. When set, every host-store inbox subscription is filtered to events
+    /// Gets or sets this lobby's audience identity. Required: every host-store inbox subscription is filtered to events
     /// the host addressed to this audience (<c language="csharp">audience=&lt;value&gt;</c>), so one host can run several lobbies against
-    /// the same store without each receiving the others' invitations. Unset (the default) keeps the unfiltered behavior.
+    /// the same store without each receiving the others' invitations.
     /// </summary>
     public string? Audience { get; set; }
 
     /// <summary>
     /// Gets or sets the audience Ante addresses its replies to when the request that caused them carried no
-    /// <c language="csharp">from</c> tag. Unset (the default) leaves such replies unaddressed, exactly as before audiences existed.
+    /// <c language="csharp">from</c> tag. Required: the lobby's contract events require an audience, so a reply is never unaddressed.
     /// </summary>
     public string? OperatorAudience { get; set; }
 

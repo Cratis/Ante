@@ -24,6 +24,7 @@ namespace Ante.Contracts.Organization;
 /// <param name="Email">The contact address the person gave; may be empty and is never verified.</param>
 /// <param name="SignupContext">Allowlisted, untrusted context carried from the registration link.</param>
 [EventType]
+[Audience]
 public record OrganizationRegistrationAwaitingReview(
     TenantName TenantName,
     string Subject,

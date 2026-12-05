@@ -21,7 +21,7 @@ public class and_two_sources_are_configured : Specification
 
     void Establish()
     {
-        _options = new() { EventStore = "StudioLobby", HostStores = ["StudioAdmin", "Studio"] };
+        _options = new() { EventStore = "StudioLobby", HostStores = ["StudioAdmin", "Studio"], Audience = "lobby", OperatorAudience = "operator" };
         AnteRoutingValidator.Validate(_options);
         _store = Substitute.For<IEventStore>();
         _store.Registration.Returns(new RegistrationOutcome(true, ImmutableList<ArtifactRegistration>.Empty));

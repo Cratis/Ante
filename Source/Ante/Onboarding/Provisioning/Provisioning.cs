@@ -44,8 +44,9 @@ public record OnboardingProvisioning(
 
 /// <summary>Publishes readiness only after the host confirmation has been recorded.</summary>
 /// <param name="store">Ante's local store.</param>
+/// <param name="ante">The deployment options; <c language="csharp">OperatorAudience</c> addresses a confirmation whose request named no requester.</param>
 [Reactor(eventSequence: EventSequenceId.LogId)]
-public class OnboardingProvisioningOutbox(IEventStore store) : IReactor
+public class OnboardingProvisioningOutbox(IEventStore store, IOptions<AnteOptions>? ante = null) : IReactor
 {
     /// <summary>Forwards the durable receipt, preserving the delivery's idempotency and context.</summary>
     /// <param name="received">The recorded host confirmation.</param>
@@ -53,5 +54,5 @@ public class OnboardingProvisioningOutbox(IEventStore store) : IReactor
     /// <param name="delivery">The delivery being forwarded.</param>
     /// <returns>The publication task.</returns>
     public Task On(OnboardingProvisioningCompletionReceived received, EventContext context, ReactorDelivery delivery) =>
-        store.PublishToOutbox(delivery, context, new OnboardingProvisioningConfirmed(), []);
+        store.PublishToOutbox(delivery, context, new OnboardingProvisioningConfirmed(), [], operatorAudience: ante?.Value.OperatorAudience);
 }

@@ -11,7 +11,7 @@ namespace Ante.Invitations.Receiving.for_IncomingInvitationSubscriptions.when_in
 
 public class and_subscription_fails_after_reactor_registration : Specification
 {
-    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"] };
+    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"], Audience = "lobby", OperatorAudience = "operator" };
     IncomingInvitationSubscriptions _routing = null!;
     IReactors _reactors = null!;
     IEventStoreSubscriptions _subscriptions = null!;

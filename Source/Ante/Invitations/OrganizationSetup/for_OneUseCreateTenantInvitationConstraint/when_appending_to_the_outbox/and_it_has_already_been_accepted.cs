@@ -14,14 +14,21 @@ public class and_it_has_already_been_accepted : an_outbox_scenario_with<OneUseCr
     static readonly InvitationId _invitationId = InvitationId.New();
     IAppendResult _result = null!;
 
-    async Task Establish() =>
+    async Task Establish()
+    {
+        using var addressed = EventTags.Audience("host");
         await Scenario.Given.ForEventSource(_invitationId).Events(
-            new InvitationToCreateTenantAccepted("Acme", "github", "sub-1", "Jane", MiddleName.NotSet, "Doe", "jane@example.com", ["Owner"]));
+                new InvitationToCreateTenantAccepted("Acme", "github", "sub-1", "Jane", MiddleName.NotSet, "Doe", "jane@example.com", ["Owner"]));
+    }
 
-    async Task Because() =>
+    async Task Because()
+    {
+        // The forwarded copy is addressed, as every lobby contract event is.
+        using var addressed = EventTags.Audience("host");
         _result = await Scenario.EventLog.Append(
-            _invitationId,
-            new InvitationToCreateTenantAccepted("Acme", "github", "sub-1", "Jane", MiddleName.NotSet, "Doe", "jane@example.com", ["Owner"]));
+                _invitationId,
+                new InvitationToCreateTenantAccepted("Acme", "github", "sub-1", "Jane", MiddleName.NotSet, "Doe", "jane@example.com", ["Owner"]));
+    }
 
     [Fact] void should_be_successful() => _result.ShouldBeSuccessful();
 }

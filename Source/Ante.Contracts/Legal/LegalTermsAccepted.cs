@@ -28,6 +28,7 @@ namespace Ante.Contracts.Legal;
 /// </param>
 /// <param name="Version">The version of the legal document set that was presented and accepted.</param>
 [EventType(generation: 2)]
+[Audience]
 public record LegalTermsAccepted(TenantName TenantName, IdentityProviderName IdentityProvider, string IdentityProviderSubject, LegalVersion Version)
 {
     /// <summary>

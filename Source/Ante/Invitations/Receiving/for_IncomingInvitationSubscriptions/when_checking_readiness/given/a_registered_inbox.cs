@@ -11,7 +11,7 @@ namespace Ante.Invitations.Receiving.for_IncomingInvitationSubscriptions.when_ch
 
 public class a_registered_inbox : Specification
 {
-    protected readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"] };
+    protected readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"], Audience = "lobby", OperatorAudience = "operator" };
     protected IncomingInvitationSubscriptions _routing = null!;
     protected IReactors _reactors = null!;
     protected IReactorHandler _original = null!;

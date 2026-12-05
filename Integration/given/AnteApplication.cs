@@ -199,6 +199,8 @@ public sealed class AnteApplication(
             .UseSetting("Cratis:MongoDB:Server", infrastructure.MongoDBServer)
             .UseSetting("Cratis:MongoDB:Database", EventStore)
             .UseSetting("Ante:EventStore", EventStore)
+            .UseSetting("Ante:Audience", HostStore.LobbyAudience)
+            .UseSetting("Ante:OperatorAudience", HostStore.HostAudience)
             .UseSetting("IdentityProviders:Providers:0:Name", IdentityProvider);
     }
 

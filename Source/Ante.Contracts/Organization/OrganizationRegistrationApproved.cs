@@ -12,4 +12,5 @@ namespace Ante.Contracts.Organization;
 /// Ignored when the registration is not held, was already completed or was declined, so redelivery is safe.
 /// </remarks>
 [EventType]
+[Audience]
 public record OrganizationRegistrationApproved;

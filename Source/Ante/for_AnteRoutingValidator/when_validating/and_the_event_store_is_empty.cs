@@ -9,7 +9,7 @@ public class and_the_event_store_is_empty : Specification
     AnteOptions _options = null!;
     Exception _result = null!;
 
-    void Establish() => _options = new() { EventStore = " " };
+    void Establish() => _options = new() { EventStore = " ", Audience = "lobby", OperatorAudience = "operator" };
 
     void Because() => _result = Cratis.Specifications.Catch.Exception(() => AnteRoutingValidator.Validate(_options));
 

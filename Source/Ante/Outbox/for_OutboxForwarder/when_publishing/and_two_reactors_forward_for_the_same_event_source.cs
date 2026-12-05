@@ -26,6 +26,7 @@ public class and_two_reactors_forward_for_the_same_event_source : Specification
     readonly InvitationToJoinTenantAccepted _acceptance = new(
         "Acme", "github", "sub-1", "Jane", MiddleName.NotSet, "Doe", "jane@example.com", ["Member"]);
     readonly LegalTermsAccepted _legal = new("Acme", "github", "sub-1", "v1");
+    readonly Microsoft.Extensions.Options.IOptions<AnteOptions> _ante = Microsoft.Extensions.Options.Options.Create(new AnteOptions { OperatorAudience = "operator" });
     EventScenario _scenario = null!;
     IReadOnlyList<AppendedEvent> _forwarded = null!;
 
@@ -39,8 +40,8 @@ public class and_two_reactors_forward_for_the_same_event_source : Specification
         var context = EventContext.Empty with { EventSourceId = _id };
 
         await Task.WhenAll(
-            new JoinTenantAcceptanceOutbox(eventStore, notifiers, Microsoft.Extensions.Logging.Abstractions.NullLogger<JoinTenantAcceptanceOutbox>.Instance).On(_acceptance, context, Deliveries.Of(context)),
-            new LegalTermsAcceptanceOutbox(eventStore, notifiers, Microsoft.Extensions.Logging.Abstractions.NullLogger<LegalTermsAcceptanceOutbox>.Instance).On(_legal, context, Deliveries.Of(context with { SequenceNumber = 1 })));
+            new JoinTenantAcceptanceOutbox(eventStore, notifiers, Microsoft.Extensions.Logging.Abstractions.NullLogger<JoinTenantAcceptanceOutbox>.Instance, _ante).On(_acceptance, context, Deliveries.Of(context)),
+            new LegalTermsAcceptanceOutbox(eventStore, notifiers, Microsoft.Extensions.Logging.Abstractions.NullLogger<LegalTermsAcceptanceOutbox>.Instance, _ante).On(_legal, context, Deliveries.Of(context with { SequenceNumber = 1 })));
 
         _forwarded = await _scenario.EventSequence.GetFromSequenceNumber(EventSequenceNumber.First);
     }
