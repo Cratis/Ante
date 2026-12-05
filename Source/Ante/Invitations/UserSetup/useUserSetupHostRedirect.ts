@@ -22,19 +22,32 @@ export const useUserSetupHostRedirect = (hostOutcomeGate: HostOutcomeGateDecisio
             return;
         }
 
-        try {
-            // The provider-specific sign-in path challenges the provider the person just used, so
-            // entering the host application is a silent round trip instead of a second provider
-            // selection.
-            const config = hostUrlResult.data;
-            window.location.href = config.signInPath && config.signInPath !== '/'
-                ? new URL(config.signInPath, new URL(config.hostAppUrl, window.location.origin)).toString()
-                : config.hostAppUrl;
-        } catch {
-            // A malformed host configuration must present as a recoverable destination failure, not a
-            // crashed page - acceptance already published, so the person's information was not lost.
-            setErrorMessages([strings.userSetup.hostAppUrlUnavailable]);
+        const go = (config: { hostAppUrl: string, signInPath: string }) => {
+            try {
+                // The provider-specific sign-in path challenges the provider the person just used, so
+                // entering the host application is a silent round trip instead of a second provider
+                // selection.
+                window.location.href = config.signInPath && config.signInPath !== '/'
+                    ? new URL(config.signInPath, new URL(config.hostAppUrl, window.location.origin)).toString()
+                    : config.hostAppUrl;
+            } catch {
+                // A malformed host configuration must present as a recoverable destination failure, not a
+                // crashed page - acceptance already published, so the person's information was not lost.
+                setErrorMessages([strings.userSetup.hostAppUrlUnavailable]);
+            }
+        };
+
+        const config = hostUrlResult.data;
+        if (!config.signInPath?.includes('expected_account=')) {
+            go(config);
+            return;
         }
+
+        // The path names the expected account in an envelope that lives only minutes; ask for a fresh one right
+        // before leaving, because the host refuses an expired envelope.
+        new HostUrl().perform()
+            .then(fresh => go(fresh.isSuccess ? fresh.data : config))
+            .catch(() => go(config));
     }, [hostOutcomeGate, hostUrlResult]);
 
     useEffect(() => {
