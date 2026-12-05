@@ -168,6 +168,11 @@ public sealed class AnteApplication(
         {
             ApplyAttestedExchange(builder, signingKey);
         }
+        else
+        {
+            // Attested is the default exchange mode; a scenario that does not exercise attestation opts back into Legacy.
+            builder.UseSetting("Ante:Invitations:Exchange:Mode", "Legacy");
+        }
 
         ApplyLegalSource(builder);
         ApplyIndexedSettings(builder);
