@@ -14,4 +14,5 @@ namespace Ante.Contracts.Invitations;
 /// does makes Ante refuse that invitation later. Retention periods and legal holds remain the host's decision.
 /// </remarks>
 [EventType]
+[Audience]
 public record InvitationErasureRequested;

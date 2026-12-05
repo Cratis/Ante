@@ -20,6 +20,8 @@ public class and_both_source_settings_conflict : Specification
             ["Ante:InboxSourceStore"] = "Direct",
         }).Build();
         _options = _configuration.GetSection("Ante").Get<AnteOptions>();
+        _options!.Audience = "lobby";
+        _options.OperatorAudience = "operator";
     }
 
     void Because() => _result = Cratis.Specifications.Catch.Exception(() => AnteRoutingValidator.Validate(_options, _configuration.GetSection("Ante")));

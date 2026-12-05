@@ -14,4 +14,5 @@ namespace Ante.Contracts.Organization;
 /// </remarks>
 /// <param name="Message">What the reviewer tells the person about the decision.</param>
 [EventType]
+[Audience]
 public record OrganizationRegistrationDeclineRequested(ReviewerMessage Message);

@@ -12,7 +12,7 @@ namespace Ante.Invitations.Receiving.for_IncomingInvitationSubscriptions.when_ch
 
 public class and_a_state_call_blocks_synchronously : Specification
 {
-    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"] };
+    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"], Audience = "lobby", OperatorAudience = "operator" };
     readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     readonly ManualResetEventSlim _release = new();
     IncomingInvitationSubscriptions _routing = null!;

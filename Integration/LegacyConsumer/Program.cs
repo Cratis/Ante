@@ -35,13 +35,15 @@ if (operation == "setup")
     await store.Subscriptions.Subscribe(
         new EventStoreSubscriptionId(anteStore),
         anteStore,
-        definition => definition.WithEventType(typeof(LegacyInvitationTokenIssued).GetEventType().Id));
+        definition => definition.ForAudience("host").WithEventType(typeof(LegacyInvitationTokenIssued).GetEventType().Id));
     await Console.Out.WriteLineAsync("ready");
     return 0;
 }
 
 if (operation == "publish")
 {
+    using var lobby = EventTags.Audience("lobby");
+    using var host = EventTags.Scope("from", "host");
     var appended = await store.GetEventSequence(EventSequenceId.Outbox).Append(
         invitationId,
         new LegacyUserInvitedToJoinTenant($"{Guid.NewGuid():N}@example.com", "Acme", ["member"]),

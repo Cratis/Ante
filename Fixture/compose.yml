@@ -84,6 +84,9 @@ services:
       Cratis__Chronicle__ConnectionString: chronicle://chronicle:35000/?skipTlsValidation=true
       Cratis__MongoDB__Server: mongodb://mongodb:27017/?directConnection=true
       Cratis__MongoDB__Database: Ante
+      # Every lobby reads only what is addressed to it, and addresses unsolicited replies to its operator.
+      Ante__Audience: lobby
+      Ante__OperatorAudience: host
       # The fixture proxy authenticates callers and replaces client-supplied identity headers.
       Cratis__Arc__TrustForwardedIdentityHeaders: "true"
       Ante__Invitations__Exchange__Mode: Attested

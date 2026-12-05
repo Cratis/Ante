@@ -17,6 +17,8 @@ public class and_everything_is_valid : Specification
     {
         EventStore = "DirectLobby",
         Namespace = "Acme",
+        Audience = "lobby",
+        OperatorAudience = "operator",
     };
 
     void Because() => _result = Cratis.Specifications.Catch.Exception(() => AnteRoutingValidator.Validate(_options));

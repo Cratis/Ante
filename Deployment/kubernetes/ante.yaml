@@ -15,6 +15,11 @@ data:
   # Host stores whose outbox Ante receives invitations, revocations, reissues and name reservations from.
   Ante__HostStores__0: "<HostStore>"
 
+  # Required. The audience this lobby answers to: it reads only what a host addressed to it.
+  Ante__Audience: "<host>.lobby"
+  # Required. The audience replies go to when the request named no requester (the operator of the lobby).
+  Ante__OperatorAudience: "<operator>"
+
   # Where people land after onboarding. {tenant} is replaced only for organization-creating journeys.
   Ante__HostAppUrl: "https://<app.example.com>/"
 

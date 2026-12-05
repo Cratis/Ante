@@ -6,8 +6,20 @@ namespace Ante.Outbox.for_ReplyAudience.when_publishing;
 
 public class and_nothing_names_a_requester : given.an_outbox_capturing_tags
 {
-    Task Because() => Publish();
+    Exception? _error;
 
-    [Fact] void should_leave_the_reply_unaddressed() => Assert.Empty(OutboxAudiences);
+    async Task Because()
+    {
+        try
+        {
+            await Publish();
+        }
+        catch (Exception error)
+        {
+            _error = error;
+        }
+    }
+
+    [Fact] void should_refuse_to_publish_an_unaddressed_reply() => Assert.IsType<MissingAudience>(_error);
 }
 #endif

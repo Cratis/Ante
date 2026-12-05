@@ -4,10 +4,6 @@
 #if DEBUG
 namespace Ante.for_AnteRoutingValidator.when_validating;
 
-/// <summary>
-/// An instance that never touches <c language="csharp">Ante:EventStore</c>, <c language="csharp">Ante:Namespace</c> or
-/// <c language="csharp">Ante:InboxSourceStore</c> at all must keep booting exactly as it did before this validation existed.
-/// </summary>
 public class and_options_are_left_at_their_defaults : Specification
 {
     AnteOptions _options = null!;
@@ -17,6 +13,6 @@ public class and_options_are_left_at_their_defaults : Specification
 
     void Because() => _result = Cratis.Specifications.Catch.Exception(() => AnteRoutingValidator.Validate(_options));
 
-    [Fact] void should_not_throw() => Assert.Null(_result);
+    [Fact] void should_refuse_to_start_without_an_audience() => Assert.IsType<AnteAudienceInvalid>(_result);
 }
 #endif

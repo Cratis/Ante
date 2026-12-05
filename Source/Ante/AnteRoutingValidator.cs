@@ -75,10 +75,11 @@ public static class AnteRoutingValidator
 
     static void ValidateAudience(string? value, string setting)
     {
-        // Empty means unset (an empty environment variable is how a deployment clears it); whitespace is a mistake.
-        if (!string.IsNullOrEmpty(value) && (string.IsNullOrWhiteSpace(value) || value.Trim() != value))
+        // Every request a host sends a lobby and every reply the lobby sends back is addressed: an unaddressed event on a
+        // shared outbox reaches every lobby and product reading it. So both audiences are required.
+        if (string.IsNullOrWhiteSpace(value) || value.Trim() != value)
         {
-            throw new AnteAudienceInvalid($"Ante:{setting} must be a nonempty audience name without surrounding whitespace; leave it out or empty to disable audience routing.");
+            throw new AnteAudienceInvalid($"Ante:{setting} must be a nonempty audience name without surrounding whitespace. Every lobby reads only what is addressed to it (Ante:Audience) and addresses replies nobody asked for by name to its operator (Ante:OperatorAudience).");
         }
     }
 }

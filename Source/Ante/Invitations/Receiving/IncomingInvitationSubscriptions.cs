@@ -255,13 +255,10 @@ public class IncomingInvitationSubscriptions(
             source,
             definition =>
             {
-                // Audience routing: only what the host addressed to this lobby crosses; unset keeps the whole outbox.
-                if (!string.IsNullOrEmpty(options.Audience))
-                {
-                    definition.ForAudience(options.Audience);
-                }
-
-                definition.WithEventType<UserInvitedToJoinTenant>()
+                // Audience routing: only what the host addressed to this lobby crosses. The audience is required
+                // (AnteRoutingValidator), so nothing a host meant for another lobby or product on the same store arrives here.
+                definition.ForAudience(options.Audience!)
+                    .WithEventType<UserInvitedToJoinTenant>()
                     .WithEventType<UserInvitedToCreateTenant>()
                     .WithEventType<InvitationRevoked>()
                     .WithEventType<InvitationReissueRequested>()

@@ -16,4 +16,5 @@ namespace Ante.Contracts.Onboarding;
 /// <param name="ReasonCode">A generic reason code shown to the person as a support reference.</param>
 /// <param name="Proof">The host-signed proof for exactly this outcome.</param>
 [EventType(OnboardingEventTypeIds.HostProvisioningRequiresNewInvitation)]
+[Audience]
 public record HostProvisioningRequiresNewInvitation(HostProvisioningAttemptId AttemptId, HostProvisioningReasonCode ReasonCode, HostProvisioningProof Proof);

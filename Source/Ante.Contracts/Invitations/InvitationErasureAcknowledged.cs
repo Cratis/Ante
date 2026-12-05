@@ -12,4 +12,5 @@ namespace Ante.Contracts.Invitations;
 /// the compliance subject has been deleted with its erasure fence.
 /// </remarks>
 [EventType]
+[Audience]
 public record InvitationErasureAcknowledged;

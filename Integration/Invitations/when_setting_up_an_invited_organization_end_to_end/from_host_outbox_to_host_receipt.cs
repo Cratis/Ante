@@ -32,12 +32,12 @@ public class from_host_outbox_to_host_receipt : a_running_ante
     string Id => _invitationId.ToString("D");
 
     InvitationToCreateTenantAccepted ExpectedAcceptance =>
-        new(_organization, AnteApplication.IdentityProvider, _subject, "Ada", "Byron", "Lovelace", _invitation.Email, ["owner", "billing"]);
+        new(_organization, AnteApplication.IdentityProvider, _subject, "Ada", "Byron", "Lovelace", _invitation.Email, ["owner", "billing"]) { DisplayName = _organization };
 
     LegalTermsAccepted ExpectedLegal => new(_organization, AnteApplication.IdentityProvider, _subject, CurrentLegalDocuments.Version);
 
     OrganizationSetupCompleted ExpectedRecordedAcceptance =>
-        new(_organization, AnteApplication.IdentityProvider, _subject, "Ada", "Byron", "Lovelace", _invitation.Email, ["owner", "billing"]);
+        new(_organization, AnteApplication.IdentityProvider, _subject, "Ada", "Byron", "Lovelace", _invitation.Email, ["owner", "billing"]) { DisplayName = _organization };
 
     LegalTermsAcceptanceRecorded ExpectedRecordedLegal => new(_organization, AnteApplication.IdentityProvider, _subject, CurrentLegalDocuments.Version);
 

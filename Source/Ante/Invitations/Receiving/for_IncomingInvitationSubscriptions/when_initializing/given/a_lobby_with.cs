@@ -12,7 +12,7 @@ namespace Ante.Invitations.Receiving.for_IncomingInvitationSubscriptions.when_in
 public class a_lobby_with : Specification
 {
     protected readonly List<EventStoreSubscriptionDefinition> _subscriptions = [];
-    protected AnteOptions _options = new() { EventStore = "Lobby", HostStores = ["Operator"] };
+    protected AnteOptions _options = new() { EventStore = "Lobby", HostStores = ["Operator"], Audience = "lobby", OperatorAudience = "operator" };
     protected Onboarding.Provisioning.HostOutcomesConfig? _hostOutcomes;
     IChronicleClient _client = null!;
 

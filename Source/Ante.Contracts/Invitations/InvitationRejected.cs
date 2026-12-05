@@ -86,6 +86,7 @@ public enum InvitationRejectionReasonV1
 /// </remarks>
 /// <param name="Reason">Why the invitation was rejected.</param>
 [EventType(generation: 4)]
+[Audience]
 public record InvitationRejected(InvitationRejectionReason Reason);
 
 /// <summary>The immutable, released third generation of the rejection contract.</summary>

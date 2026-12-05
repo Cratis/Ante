@@ -33,12 +33,12 @@ public class from_ante_log_to_host_receipt : a_running_ante
     string Id => _registrationId.ToString("D");
 
     OrganizationRegistrationCompleted ExpectedRegistration =>
-        new(_organization, _subject, AnteApplication.IdentityProvider, "Grace", "Brewster", "Hopper", _email, [new("offer", "trial"), new("utm_source", "site")]);
+        new(_organization, _subject, AnteApplication.IdentityProvider, "Grace", "Brewster", "Hopper", _email, [new("offer", "trial"), new("utm_source", "site")]) { DisplayName = _organization };
 
     LegalTermsAccepted ExpectedLegal => new(_organization, AnteApplication.IdentityProvider, _subject, CurrentLegalDocuments.Version);
 
     OrganizationRegistrationRecorded ExpectedRecordedRegistration =>
-        new(_organization, _subject, AnteApplication.IdentityProvider, "Grace", "Brewster", "Hopper", _email, [new("offer", "trial"), new("utm_source", "site")]);
+        new(_organization, _subject, AnteApplication.IdentityProvider, "Grace", "Brewster", "Hopper", _email, [new("offer", "trial"), new("utm_source", "site")]) { DisplayName = _organization };
 
     LegalTermsAcceptanceRecorded ExpectedRecordedLegal => new(_organization, AnteApplication.IdentityProvider, _subject, CurrentLegalDocuments.Version);
 

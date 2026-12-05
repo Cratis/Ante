@@ -19,4 +19,5 @@ namespace Ante.Contracts.Organization;
 /// <param name="LastName">The last name the person gave.</param>
 /// <param name="Message">What the reviewer tells the person about the decision.</param>
 [EventType]
+[Audience]
 public record OrganizationRegistrationDeclined(Email Email, FirstName FirstName, MiddleName MiddleName, LastName LastName, ReviewerMessage Message);

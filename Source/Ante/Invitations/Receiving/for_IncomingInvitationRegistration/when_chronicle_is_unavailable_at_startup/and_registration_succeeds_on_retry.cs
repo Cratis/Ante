@@ -14,7 +14,7 @@ namespace Ante.Invitations.Receiving.for_IncomingInvitationRegistration.when_chr
 
 public class and_registration_succeeds_on_retry : Specification
 {
-    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"] };
+    readonly AnteOptions _options = new() { HostStores = ["StudioAdmin"], Audience = "lobby", OperatorAudience = "operator" };
     readonly TaskCompletionSource<IEventStore> _firstAttempt = new(TaskCreationOptions.RunContinuationsAsynchronously);
     readonly TaskCompletionSource _attemptStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
     IncomingInvitationRegistration _registration = null!;

@@ -15,4 +15,5 @@ namespace Ante.Contracts.Onboarding;
 /// Repeated confirmations are idempotent. No additional personal data is required.
 /// </remarks>
 [EventType(OnboardingEventTypeIds.ProvisioningCompleted)]
+[Audience]
 public record OnboardingProvisioningCompleted;

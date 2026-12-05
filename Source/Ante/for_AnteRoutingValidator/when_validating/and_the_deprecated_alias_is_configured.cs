@@ -6,7 +6,7 @@ namespace Ante.for_AnteRoutingValidator.when_validating;
 
 public class and_the_deprecated_alias_is_configured : Specification
 {
-    AnteOptions _options = new() { InboxSourceStore = "SomeOtherHostStore" };
+    AnteOptions _options = new() { InboxSourceStore = "SomeOtherHostStore", Audience = "lobby", OperatorAudience = "operator" };
 
     void Because() => AnteRoutingValidator.Validate(_options);
 

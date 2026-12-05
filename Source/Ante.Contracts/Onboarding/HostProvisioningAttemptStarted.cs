@@ -16,4 +16,5 @@ namespace Ante.Contracts.Onboarding;
 /// <param name="AttemptId">The host's provisioning attempt.</param>
 /// <param name="Proof">The host-signed proof for exactly this outcome.</param>
 [EventType(OnboardingEventTypeIds.HostProvisioningAttemptStarted)]
+[Audience]
 public record HostProvisioningAttemptStarted(HostProvisioningAttemptId AttemptId, HostProvisioningProof Proof);

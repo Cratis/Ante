@@ -12,4 +12,5 @@ namespace Ante.Contracts.Onboarding;
 /// active membership; it is never withdrawn when a product later removes or deprovisions membership.
 /// </remarks>
 [EventType(OnboardingEventTypeIds.ProvisioningConfirmed)]
+[Audience]
 public record OnboardingProvisioningConfirmed;
