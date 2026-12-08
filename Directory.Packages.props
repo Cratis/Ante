@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <ArcVersion>25.24.0</ArcVersion>
+    <ArcVersion>25.27.0</ArcVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Keep the Arc family on one release, including the metapackage and its transitive dependencies. -->
@@ -11,10 +11,10 @@
     <PackageVersion Include="Cratis.Arc.ProxyGenerator.Build" Version="$(ArcVersion)" />
     <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="$(ArcVersion)" />
     <PackageVersion Include="Cratis.Arc.MongoDB" Version="$(ArcVersion)" />
-    <PackageVersion Include="Cratis.Fundamentals" Version="7.36.1" />
+    <PackageVersion Include="Cratis.Fundamentals" Version="7.37.0" />
     <!-- Keep Chronicle clients and testing support on the same release. -->
-    <PackageVersion Include="Cratis.Chronicle" Version="19.215.0" />
-    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.215.0" />
+    <PackageVersion Include="Cratis.Chronicle" Version="19.219.2" />
+    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.219.2" />
     <!-- Referenced directly (Debug-only, see Source/Directory.Build.props) so the version lands in the
          test output directory: Cratis's generated type-discovery provider loads
          Microsoft.CodeAnalysis.CSharp at runtime, and without a direct reference it is absent from
@@ -36,7 +36,7 @@
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.1" />
     <!-- Drives real ASP.NET Core routing/endpoint behavior (guarded routes, health endpoints) against an
          in-memory TestServer, without a Kestrel socket or any of Ante's own infrastructure (MongoDB,
          Chronicle) - see Source/Directory.Build.props for why it is Debug-only. -->
