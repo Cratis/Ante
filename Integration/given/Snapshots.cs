@@ -80,10 +80,13 @@ public static class Snapshots
     /// <returns>The lines, one per row.</returns>
     public static string Text(IEnumerable<string> lines) => string.Join(Environment.NewLine, lines);
 
-    // The kernel's encryption envelope starts with the bytes "CENV", which is "Q0VOV" in base64.
+    // The kernel's encryption envelopes start with the bytes "CENV" (v1-v3) or "CEN4" (typed v4),
+    // which are "Q0VOV" and "Q0VON" in base64. The ciphertext after the header is random.
+    static readonly string[] _envelopePrefixes = ["Q0VOV", "Q0VON"];
+
     static BsonValue Masked(BsonValue value) => value switch
     {
-        BsonString text when text.Value.StartsWith("Q0VOV", StringComparison.Ordinal) => new BsonString("<encrypted>"),
+        BsonString text when _envelopePrefixes.Any(prefix => text.Value.StartsWith(prefix, StringComparison.Ordinal)) => new BsonString("<encrypted>"),
         BsonDocument document => new BsonDocument(document.Select(element => new BsonElement(element.Name, Masked(element.Value)))),
         BsonArray items => new BsonArray(items.Select(Masked)),
         _ => value,
