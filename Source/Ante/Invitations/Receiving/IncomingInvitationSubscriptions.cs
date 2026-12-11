@@ -173,7 +173,11 @@ public class IncomingInvitationSubscriptions(
     {
         try
         {
-            var handler = await store.Reactors.GetHandlerById(ReactorIdFor(source), CancellationToken.None);
+            // The CancellationToken overload is a default interface method that wraps this synchronous lookup in
+            // Task.FromResult, and test substitutes cannot stub default interface methods, so keep the synchronous call.
+#pragma warning disable MA0042 // Do not use blocking calls in an async method
+            var handler = store.Reactors.GetHandlerById(ReactorIdFor(source));
+#pragma warning restore MA0042
             var state = await handler.GetState();
             return state.IsSubscribed && state.RunningState is ObserverRunningState.Active or ObserverRunningState.Replaying
                 ? null
