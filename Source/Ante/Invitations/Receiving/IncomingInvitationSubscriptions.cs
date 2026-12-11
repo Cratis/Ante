@@ -173,7 +173,7 @@ public class IncomingInvitationSubscriptions(
     {
         try
         {
-            var handler = store.Reactors.GetHandlerById(ReactorIdFor(source));
+            var handler = await store.Reactors.GetHandlerById(ReactorIdFor(source), CancellationToken.None);
             var state = await handler.GetState();
             return state.IsSubscribed && state.RunningState is ObserverRunningState.Active or ObserverRunningState.Replaying
                 ? null
