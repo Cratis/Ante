@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <ArcVersion>25.28.0</ArcVersion>
+    <ArcVersion>25.44.0</ArcVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Keep the Arc family on one release, including the metapackage and its transitive dependencies. -->
@@ -13,8 +13,8 @@
     <PackageVersion Include="Cratis.Arc.MongoDB" Version="$(ArcVersion)" />
     <PackageVersion Include="Cratis.Fundamentals" Version="7.38.0" />
     <!-- Keep Chronicle clients and testing support on the same release. -->
-    <PackageVersion Include="Cratis.Chronicle" Version="19.234.7" />
-    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.234.7" />
+    <PackageVersion Include="Cratis.Chronicle" Version="19.235.3" />
+    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.235.3" />
     <!-- Referenced directly (Debug-only, see Source/Directory.Build.props) so the version lands in the
          test output directory: Cratis's generated type-discovery provider loads
          Microsoft.CodeAnalysis.CSharp at runtime, and without a direct reference it is absent from
@@ -23,7 +23,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="StyleCop.Analyzers" Version="1.2.0-beta.556" NoWarn="NU5104" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.344" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.353" />
     <!-- Microsoft -->
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <!-- Override the vulnerable Microsoft.Bcl.Cryptography 10.0.2 that Microsoft.IdentityModel.Tokens pulls in transitively (GHSA-jhxf-6qff-p2jg). -->
@@ -38,7 +38,7 @@
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Drives real ASP.NET Core routing/endpoint behavior (guarded routes, health endpoints) against an
          in-memory TestServer, without a Kestrel socket or any of Ante's own infrastructure (MongoDB,
          Chronicle) - see Source/Directory.Build.props for why it is Debug-only. -->
@@ -55,11 +55,11 @@
        Cratis.Arc.OpenApi is built against Microsoft.OpenApi 2.x (binary break at document generation). Revisit when Arc ships
        an OpenAPI 3 Arc.OpenApi. -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
