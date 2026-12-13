@@ -124,10 +124,35 @@ Ante refuses an organization name, ignoring case, that is claimed by an earlier 
 A Screenplay application with an `onboarding` block does not wire a host product by hand. Cratis runs **one Ante per application**, configured from the [onboarding contract](./configuration.md#onboarding-contract-screenplay-applications) that `cratis run` and Stage Manager produce from the model and a Cratis environment. The application is the host:
 
 1. `Ante:Onboarding:HostStore` is the application's own Chronicle store. The application appends `UserInvitedToJoinTenant` or `UserInvitedToCreateTenant` to that store's outbox, exactly as in [Connect the event stores](#connect-the-event-stores), and consumes Ante's outbox events from the Ante store.
-2. Invitations carry the personas declared in the model in `Roles`. With `Personas` configured, Ante rejects an invitation that grants anything else: it publishes `InvitationRejected(PersonaNotGrantable)` and issues no token. The application should validate against its own persona list first, so this is a second line of defense, and must observe generation 4 of `InvitationRejected`. Likewise `InvitationTypes` rejects a type the model does not allow with `InvitationTypeNotAllowed`.
+2. Invitations carry the personas declared in the model in `Roles`. With `Personas` configured (or the [roles the application declares](#grant-the-roles-the-application-declares)), Ante rejects an invitation that grants anything else: it publishes `InvitationRejected(PersonaNotGrantable)` and issues no token. The application should validate against its own persona list first, so this is a second line of defense, and must observe generation 4 of `InvitationRejected`. Likewise `InvitationTypes` rejects a type the model does not allow with `InvitationTypeNotAllowed`.
 3. Legal terms are files referenced by the model. Ante presents them, versions them by content and blocks onboarding until they are accepted.
 4. Ante sends no email. The application sends the invitation link, through Herald, using the `InvitationTokenIssued` token.
 5. `InvitationToJoinTenantAccepted`, `InvitationToCreateTenantAccepted`, `OrganizationRegistrationCompleted` and `LegalTermsAccepted` still mean **published to Ante's outbox, not provisioned**. Stage renders provisioning for the application; make it idempotent by event source id and event kind.
+
+## Grant the roles the application declares
+
+An application that declares its roles for Cratis Identity access control reports them as `AccessControlDeclared` (package `Cratis.Identity.AccessControl.Contracts`) to its own outbox. Name that store in `Ante:Onboarding:AccessControl:DeclarationStores`, and an invitation may grant any role the application declares, as well as the `Personas`:
+
+```json
+{
+  "Ante": {
+    "Onboarding": {
+      "Enabled": true,
+      "HostStore": "Shop",
+      "Personas": ["Owner"],
+      "AccessControl": { "DeclarationStores": ["Shop"] }
+    }
+  }
+}
+```
+
+With this configuration and a declaration of `Maintainer` and `Operator` (operator only), an invitation may grant `Owner` or `Maintainer`; one granting `Operator` or an undeclared role is rejected with `InvitationRejected(PersonaNotGrantable)`, as for a persona outside the list.
+
+- Ante subscribes to `AccessControlDeclared` on each listed store's outbox, beside the host inbox subscription of the same store, and without an audience filter: the declaration is not addressed to a lobby. Chronicle delivers it into the namespace it was reported in, and the Cratis Identity declaration package reports it in the `Default` namespace, so Ante receives it only when `Ante:Namespace` is `Default` (the default).
+- Ante keeps the latest declaration of each store; a later declaration replaces the earlier one, and a redelivered or replayed one changes nothing. With several stores, a role is grantable when any of their latest declarations declares it and does not mark it operator only. One store's latest declaration counts whatever environment it was reported for.
+- Until a listed store's first declaration arrives, it makes no role grantable: with no `Personas` either, an invitation that grants a role is rejected. List only stores that report a declaration, and start the application before it sends invitations.
+- `/healthz/ready` stays unhealthy until every declaration inbox is subscribed, as for the host inboxes.
+- Without `DeclarationStores`, Ante subscribes to nothing and invitations are restricted by `Personas` alone, as before.
 
 ## Review sign-ups before they complete
 
