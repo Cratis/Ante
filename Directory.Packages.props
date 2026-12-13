@@ -15,6 +15,8 @@
     <!-- Keep Chronicle clients and testing support on the same release. -->
     <PackageVersion Include="Cratis.Chronicle" Version="19.239.0" />
     <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.239.0" />
+    <!-- Only for AccessControlDeclared, the declaration a product reports to its outbox; it depends on Chronicle alone. -->
+    <PackageVersion Include="Cratis.Identity.AccessControl.Contracts" Version="1.9.1" />
     <!-- Referenced directly (Debug-only, see Source/Directory.Build.props) so the version lands in the
          test output directory: Cratis's generated type-discovery provider loads
          Microsoft.CodeAnalysis.CSharp at runtime, and without a direct reference it is absent from

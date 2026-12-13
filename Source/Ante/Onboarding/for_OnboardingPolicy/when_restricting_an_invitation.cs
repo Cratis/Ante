@@ -28,6 +28,22 @@ public class when_restricting_an_invitation : Specification
         Assert.Equal(InvitationRejectionReason.PersonaNotGrantable, OnboardingPolicy.Restriction(new() { Enabled = true, Personas = ["Owner"] }, _create));
 
     [Fact]
+    void should_allow_a_declared_role() =>
+        Assert.Null(OnboardingPolicy.Restriction(new() { Enabled = true }, _join, new HashSet<string> { "Member" }));
+
+    [Fact]
+    void should_allow_roles_that_are_either_personas_or_declared() =>
+        Assert.Null(OnboardingPolicy.Restriction(new() { Enabled = true, Personas = ["Owner"] }, _create, new HashSet<string> { "Admin" }));
+
+    [Fact]
+    void should_reject_a_role_that_is_neither_a_persona_nor_declared() =>
+        Assert.Equal(InvitationRejectionReason.PersonaNotGrantable, OnboardingPolicy.Restriction(new() { Enabled = true, Personas = ["Owner"] }, _create, new HashSet<string> { "Member" }));
+
+    [Fact]
+    void should_reject_any_role_before_a_configured_declaration_arrives() =>
+        Assert.Equal(InvitationRejectionReason.PersonaNotGrantable, OnboardingPolicy.Restriction(new() { Enabled = true }, _join, new HashSet<string>()));
+
+    [Fact]
     void should_reject_a_type_that_is_not_allowed() =>
         Assert.Equal(InvitationRejectionReason.InvitationTypeNotAllowed, OnboardingPolicy.Restriction(new() { Enabled = true, InvitationTypes = ["JoinTenant"] }, _create));
 }

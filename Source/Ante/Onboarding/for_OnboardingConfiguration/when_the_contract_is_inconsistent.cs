@@ -19,6 +19,10 @@ public class when_the_contract_is_inconsistent : Specification
         Assert.Throws<OnboardingConfigurationInvalid>(() => OnboardingConfiguration.Validate(new()));
 
     [Fact]
+    void should_refuse_a_declaration_store_named_twice() =>
+        Assert.Throws<OnboardingConfigurationInvalid>(() => OnboardingConfiguration.Validate(new() { HostStore = "Shop", AccessControl = new() { DeclarationStores = ["Shop", "Shop"] } }));
+
+    [Fact]
     void should_accept_no_host_store_in_development() =>
         OnboardingConfiguration.Validate(new() { Development = new() { Enabled = true } });
 }

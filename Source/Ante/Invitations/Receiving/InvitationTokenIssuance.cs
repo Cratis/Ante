@@ -6,6 +6,7 @@ using Ante.Invitations.Issuing;
 using Ante.Invitations.OrganizationSetup;
 using Ante.Invitations.UserSetup;
 using Ante.Onboarding;
+using Ante.Onboarding.AccessControl;
 using Microsoft.Extensions.Options;
 
 namespace Ante.Invitations.Receiving;
@@ -166,7 +167,9 @@ internal sealed class InvitationTokenIssuance(
             return null;
         }
 
-        var restriction = ante is null ? null : OnboardingPolicy.Restriction(ante.Value.Onboarding, receipt);
+        var restriction = ante is null
+            ? null
+            : OnboardingPolicy.Restriction(ante.Value.Onboarding, receipt, await AccessControlDeclarationReceiver.Grantable(eventStore, ante.Value.Onboarding));
         if (restriction is { } reason)
         {
             logger.LogInvitationRestricted(reason);

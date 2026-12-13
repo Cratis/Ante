@@ -2,6 +2,7 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using Ante.Legal;
+using Ante.Onboarding.AccessControl;
 
 namespace Ante.Onboarding;
 
@@ -81,9 +82,15 @@ public class OnboardingOptions
     /// <summary>
     /// Gets or sets the personas an invitation may grant, as declared in the model. When set, an invitation
     /// granting a role outside the list is rejected with <c language="csharp">PersonaNotGrantable</c>. Unset or empty
-    /// accepts any role, as before.
+    /// accepts any role, as before. A role the application declares through <see cref="AccessControl"/> is grantable too.
     /// </summary>
     public string[]? Personas { get; set; }
+
+    /// <summary>
+    /// Gets or sets where the application declares its roles for Cratis Identity access control. Declared roles that are not
+    /// operator only are grantable by an invitation, beside <see cref="Personas"/>.
+    /// </summary>
+    public AccessControlOnboardingOptions AccessControl { get; set; } = new();
 
     /// <summary>
     /// Gets or sets the default locale. Maps to <c language="csharp">Ante:DefaultLocale</c>.
