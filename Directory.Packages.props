@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <ArcVersion>25.56.0</ArcVersion>
+    <ArcVersion>25.61.0</ArcVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Keep the Arc family on one release, including the metapackage and its transitive dependencies. -->
@@ -13,8 +13,8 @@
     <PackageVersion Include="Cratis.Arc.MongoDB" Version="$(ArcVersion)" />
     <PackageVersion Include="Cratis.Fundamentals" Version="7.38.0" />
     <!-- Keep Chronicle clients and testing support on the same release. -->
-    <PackageVersion Include="Cratis.Chronicle" Version="19.239.0" />
-    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.239.0" />
+    <PackageVersion Include="Cratis.Chronicle" Version="19.243.0" />
+    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.243.0" />
     <!-- Only for AccessControlDeclared, the declaration a product reports to its outbox; it depends on Chronicle alone. -->
     <PackageVersion Include="Cratis.Identity.AccessControl.Contracts" Version="1.9.1" />
     <!-- Referenced directly (Debug-only, see Source/Directory.Build.props) so the version lands in the
@@ -24,7 +24,7 @@
          FileNotFoundException the moment a CommandScenario spec runs. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="StyleCop.Analyzers" Version="1.2.0-beta.556" NoWarn="NU5104" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.354" />
     <!-- Microsoft -->
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
