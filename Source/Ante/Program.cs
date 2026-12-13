@@ -15,6 +15,7 @@ using Ante.Legal;
 using Ante.Legal.Receiving;
 using Ante.Locale;
 using Ante.Onboarding;
+using Ante.Onboarding.AccessControl;
 using Ante.Onboarding.Provisioning;
 using Ante.Organization.Registration;
 using Cratis.Arc;
@@ -144,9 +145,12 @@ builder.Services.AddRegistrationRateLimiting(anteOptions);
 
 // Bounded dependency readiness and grace-period host-inbox liveness - see AnteHealthChecks
 // and Documentation/deployment.md.
-builder.Services.AddAnteHealthChecks()
+var healthChecks = builder.Services.AddAnteHealthChecks()
     .AddCheck<IncomingRoutingHealthCheck>("host-routing", tags: [AnteHealthChecks.ReadyTag], timeout: AnteHealthChecks.HostRoutingTimeout)
     .AddCheck<ExchangeIndexesHealthCheck>("exchange-indexes", tags: [AnteHealthChecks.ReadyTag]);
+
+// The application's access-control declaration, from Ante:Onboarding:AccessControl:DeclarationStores; idle when none is configured.
+AccessControlDeclarationRegistration.AddTo(builder, healthChecks);
 
 var app = builder.Build();
 InvitationTokenConfigurationValidator.Report(

@@ -71,6 +71,12 @@ public static class OnboardingConfiguration
             throw new OnboardingConfigurationInvalid("Ante:Onboarding:Personas must not contain blank names.");
         }
 
+        if (options.AccessControl.DeclarationStores is { } stores &&
+            (stores.Any(string.IsNullOrWhiteSpace) || stores.Distinct(StringComparer.Ordinal).Count() != stores.Length))
+        {
+            throw new OnboardingConfigurationInvalid("Ante:Onboarding:AccessControl:DeclarationStores must name distinct Chronicle stores.");
+        }
+
         if (!options.Development.Enabled && string.IsNullOrWhiteSpace(options.HostStore))
         {
             throw new OnboardingConfigurationInvalid("Ante:Onboarding:HostStore must name the application's Chronicle store.");
