@@ -33,6 +33,18 @@ public class InvitationExchangeConfig
     /// Gets or sets the trusted AuthProxy assertion authority in attested mode.
     /// </summary>
     public InvitationAttestationTrustConfig Attestation { get; set; } = new();
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a completion must carry the provider-verified email of the
+    /// invited recipient. Defaults to <see langword="false"/>: the invitation capability is the recipient
+    /// authority and the account that accepts it need not own the invited address. A completion that does carry a
+    /// verified email must always carry the recipient's, whatever this setting.
+    /// </summary>
+    /// <remarks>
+    /// Set it together with AuthProxy's <c language="text">Invite:RequireVerifiedEmail</c>, which is what makes AuthProxy collect
+    /// and sign that evidence.
+    /// </remarks>
+    public bool RequireRecipientEmailEvidence { get; set; }
 }
 
 /// <summary>
