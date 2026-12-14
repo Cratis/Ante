@@ -67,6 +67,7 @@ builder.AddCratis(
         options.GeneratedApis.RoutePrefix = "api";
         options.GeneratedApis.IncludeCommandNameInRoute = false;
         options.GeneratedApis.SegmentsToSkipForRoute = 1;
+        AnteTenancy.Apply(options, anteOptions);
     },
     configureArcBuilder: arcBuilder =>
         arcBuilder.WithMongoDB(configureMongoDB: mongoDBBuilder => mongoDBBuilder.WithCamelCaseNamingPolicy(pluralizeReadModels: true)),
