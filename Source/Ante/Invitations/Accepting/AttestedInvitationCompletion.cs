@@ -358,7 +358,7 @@ public class AttestedInvitationCompletion(
 
         var id = $"{assertion.LobbyScope.Length}:{assertion.LobbyScope}:{request.InvitationTransaction}";
         var stage = await transactions.Find(row => row.Id == id).FirstOrDefaultAsync();
-        if (stage is null || !Matches(stage, assertion))
+        if (stage is null || !Matches(stage, assertion, configuration.Value.RequireRecipientEmailEvidence))
         {
             return false;
         }
@@ -391,8 +391,14 @@ public class AttestedInvitationCompletion(
     /// </summary>
     /// <param name="stage">The durable transaction.</param>
     /// <param name="assertion">The signed completion.</param>
-    /// <returns>Whether this is the same live recipient-bound transaction.</returns>
-    internal static bool Matches(StagedInvitationTransaction stage, VerifiedInvitationAttestation assertion) =>
+    /// <param name="requireRecipientEmailEvidence">Whether the assertion must carry the verified recipient email.</param>
+    /// <returns>Whether this is the same live transaction.</returns>
+    /// <remarks>
+    /// The invitation capability is the recipient authority. An assertion that carries a verified email (AuthProxy
+    /// was asked to prove it) must carry the staged recipient's; one that carries none is acceptable unless
+    /// <paramref name="requireRecipientEmailEvidence"/> is set.
+    /// </remarks>
+    internal static bool Matches(StagedInvitationTransaction stage, VerifiedInvitationAttestation assertion, bool requireRecipientEmailEvidence) =>
         assertion.Purpose == InvitationAttestationPurpose.Complete &&
         stage.ExpiresAtUtc > DateTimeOffset.UtcNow &&
         stage.CapabilityExpiresAtUtc > DateTimeOffset.UtcNow &&
@@ -400,8 +406,10 @@ public class AttestedInvitationCompletion(
         stage.InvitationId == assertion.InvitationId && stage.Challenge == assertion.Challenge &&
         stage.CapabilityHash == assertion.CapabilityHash &&
         assertion.ProviderKey is { Length: > 0 } && assertion.ProviderIssuer is { Length: > 0 } &&
-        assertion.ProviderSubject is { Length: > 0 } && assertion.Email is not null &&
-        string.Equals(stage.RecipientEmail, assertion.Email, StringComparison.OrdinalIgnoreCase);
+        assertion.ProviderSubject is { Length: > 0 } &&
+        (assertion.Email is null
+            ? !requireRecipientEmailEvidence
+            : string.Equals(stage.RecipientEmail, assertion.Email, StringComparison.OrdinalIgnoreCase));
 }
 
 /// <summary>

@@ -38,7 +38,7 @@ public enum InvitationAttestationPurpose
 /// <param name="ProviderKey">The authenticated canonical provider key, only for completion.</param>
 /// <param name="ProviderIssuer">The authenticated canonical provider authority, only for completion.</param>
 /// <param name="ProviderSubject">The case-preserved provider subject, only for completion.</param>
-/// <param name="Email">The provider-derived verified email, only for completion.</param>
+/// <param name="Email">The provider-derived verified email, only for completion and only when AuthProxy was asked to prove it.</param>
 /// <param name="Assurance">The approved provider-derived assurance, only for completion.</param>
 /// <param name="AuthenticatedAt">The time of provider authentication, only for completion.</param>
 public record VerifiedInvitationAttestation(
@@ -160,15 +160,15 @@ public class InvitationAttestationVerifier(IOptions<InvitationExchangeConfig> ex
             var providerKey = ExactlyOne(jwt, "provider_key");
             var providerIssuer = ExactlyOne(jwt, "provider_issuer");
             var providerSubject = ExactlyOne(jwt, "provider_subject");
-            var email = ExactlyOne(jwt, "email");
+            var hasEmailEvidence = jwt.Claims.Any(claim => claim.Type == "email" || claim.Type == "email_verified");
+            var email = hasEmailEvidence ? ExactlyOne(jwt, "email") : null;
             var assurance = ExactlyOne(jwt, "assurance");
             var authenticatedAt = NumericDate(jwt, "authenticated_at");
             var provider = trust.Providers.SingleOrDefault(candidate => candidate.Key == providerKey);
             if (provider is null || providerIssuer != provider.Issuer ||
                 providerSubject is null || providerSubject.Length > 2048 ||
                 assurance is null || !provider.AcceptableAssurances.Contains(assurance, StringComparer.Ordinal) ||
-                email is null or { Length: > 320 } || !IsEmail(email) ||
-                ExactlyOne(jwt, "email_verified") != "true" ||
+                (hasEmailEvidence && (email is null or { Length: > 320 } || !IsEmail(email) || ExactlyOne(jwt, "email_verified") != "true")) ||
                 authenticatedAt is null || authenticatedAt > now + _clockSkew ||
                 now - authenticatedAt > TimeSpan.FromSeconds(trust.MaximumAuthenticationAgeSeconds))
             {
