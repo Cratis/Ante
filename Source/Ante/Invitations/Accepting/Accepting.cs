@@ -236,22 +236,22 @@ public class InviteExchangeBypassMiddleware(RequestDelegate next)
     /// Handles the request.
     /// </summary>
     /// <param name="context">The HTTP context.</param>
-    /// <param name="acceptedInvitations">The collection accepted invitation sessions are recorded in.</param>
-    /// <param name="identityProviderResolver">Resolver used to normalize the reported identity provider.</param>
-    /// <param name="tokenValidator">The invitation token verifier.</param>
-    /// <param name="logger">Logger for rejected unresolved provider evidence.</param>
-    /// <param name="indexes">Shared readiness of the exchange storage.</param>
-    public async Task InvokeAsync(
-        HttpContext context,
-        IMongoCollection<AcceptedInvitation> acceptedInvitations,
-        IIdentityProviderResolver identityProviderResolver,
-        IInvitationTokenValidator tokenValidator,
-        ILogger<InviteExchangeBypassMiddleware> logger,
-        IExchangeIndexReadiness indexes)
+    /// <remarks>
+    /// The collaborators are resolved only for the exchange request. Parameter injection would resolve them for every
+    /// request, and the MongoDB collection resolves a connection, so liveness and readiness probes would then hang
+    /// and throw while the store is down instead of reporting the outage.
+    /// </remarks>
+    public async Task InvokeAsync(HttpContext context)
     {
         if (HttpMethods.IsPost(context.Request.Method)
             && context.Request.Path.Equals("/_invite/exchange", StringComparison.OrdinalIgnoreCase))
         {
+            var services = context.RequestServices;
+            var acceptedInvitations = services.GetRequiredService<IMongoCollection<AcceptedInvitation>>();
+            var identityProviderResolver = services.GetRequiredService<IIdentityProviderResolver>();
+            var tokenValidator = services.GetRequiredService<IInvitationTokenValidator>();
+            var logger = services.GetRequiredService<ILogger<InviteExchangeBypassMiddleware>>();
+            var indexes = services.GetRequiredService<IExchangeIndexReadiness>();
             var request = await ReadRequest(context);
             if (request is null)
             {
