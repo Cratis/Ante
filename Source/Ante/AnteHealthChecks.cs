@@ -139,14 +139,24 @@ public class IncomingRoutingHealthCheck(IncomingInvitationSubscriptions routing,
 /// backing an already-registered collection, rather than introducing a new binding for
 /// <see cref="IMongoDatabase"/> purely for this check.
 /// </summary>
-/// <param name="acceptedInvitations">An already-registered collection, used only for its <see cref="IMongoCollection{TDocument}.Database"/>.</param>
-public class MongoConnectivityProbe(IMongoCollection<Invitations.Accepting.AcceptedInvitation> acceptedInvitations) : IMongoConnectivityProbe
+/// <remarks>
+/// The collection is resolved inside <see cref="PingAsync"/>, off the calling thread and bounded by the cancellation token.
+/// Resolving a scoped MongoDB collection contacts the server synchronously, so resolving it as a constructor dependency would
+/// block the health check's own timeout and handling while MongoDB is down.
+/// </remarks>
+/// <param name="services">The scope's services, from which the already-registered collection is resolved, used only for its <see cref="IMongoCollection{TDocument}.Database"/>.</param>
+public class MongoConnectivityProbe(IServiceProvider services) : IMongoConnectivityProbe
 {
     static readonly BsonDocument _ping = new("ping", 1);
 
     /// <inheritdoc/>
-    public Task PingAsync(CancellationToken cancellationToken) =>
-        acceptedInvitations.Database.RunCommandAsync<BsonDocument>(_ping, cancellationToken: cancellationToken);
+    public async Task PingAsync(CancellationToken cancellationToken)
+    {
+        var acceptedInvitations = await Task
+            .Run(() => services.GetRequiredService<IMongoCollection<Invitations.Accepting.AcceptedInvitation>>(), CancellationToken.None)
+            .WaitAsync(cancellationToken);
+        await acceptedInvitations.Database.RunCommandAsync<BsonDocument>(_ping, cancellationToken: cancellationToken);
+    }
 }
 
 /// <summary>
