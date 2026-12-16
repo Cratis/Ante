@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <ArcVersion>25.62.0</ArcVersion>
+    <ArcVersion>25.65.0</ArcVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Keep the Arc family on one release, including the metapackage and its transitive dependencies. -->
@@ -13,10 +13,10 @@
     <PackageVersion Include="Cratis.Arc.MongoDB" Version="$(ArcVersion)" />
     <PackageVersion Include="Cratis.Fundamentals" Version="7.38.0" />
     <!-- Keep Chronicle clients and testing support on the same release. -->
-    <PackageVersion Include="Cratis.Chronicle" Version="19.246.0" />
-    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.246.0" />
+    <PackageVersion Include="Cratis.Chronicle" Version="19.250.1" />
+    <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.250.1" />
     <!-- Only for AccessControlDeclared, the declaration a product reports to its outbox; it depends on Chronicle alone. -->
-    <PackageVersion Include="Cratis.Identity.AccessControl.Contracts" Version="1.11.0" />
+    <PackageVersion Include="Cratis.Identity.AccessControl.Contracts" Version="1.11.1" />
     <!-- Referenced directly (Debug-only, see Source/Directory.Build.props) so the version lands in the
          test output directory: Cratis's generated type-discovery provider loads
          Microsoft.CodeAnalysis.CSharp at runtime, and without a direct reference it is absent from
