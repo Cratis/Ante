@@ -110,23 +110,23 @@ public class InvitationAttestationPublicKey
 public class InvitationAttestationProvider
 {
     /// <summary>
+    /// The placeholder an issuer may hold for the directory of a multi-tenant provider, as Microsoft Entra ID's
+    /// <c language="text">common</c> metadata writes it.
+    /// </summary>
+    public const string TenantIdPlaceholder = "{tenantid}";
+
+    /// <summary>
     /// Gets or sets AuthProxy's configured canonical provider registration key.
     /// </summary>
     public string Key { get; set; } = string.Empty;
 
     /// <summary>
-    /// The placeholder an issuer may hold for the directory of a multi-tenant provider, as Microsoft Entra ID's
-    /// <c>common</c> metadata writes it.
-    /// </summary>
-    public const string TenantIdPlaceholder = "{tenantid}";
-
-    /// <summary>
     /// Gets or sets AuthProxy's configured canonical provider authority.
     /// </summary>
     /// <remarks>
-    /// A provider that signs people in from any directory, such as Microsoft Entra ID through the <c>common</c>
+    /// A provider that signs people in from any directory, such as Microsoft Entra ID through the <c language="text">common</c>
     /// authority, issues under each person's own directory. Write the issuer with <see cref="TenantIdPlaceholder"/>
-    /// in place of the directory, for example <c>https://login.microsoftonline.com/{tenantid}/v2.0</c>, and it matches
+    /// in place of the directory, for example <c language="text">https://login.microsoftonline.com/{tenantid}/v2.0</c>, and it matches
     /// that issuer for any directory id (a GUID); every other character must match exactly.
     /// </remarks>
     public string Issuer { get; set; } = string.Empty;
