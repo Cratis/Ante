@@ -1,3 +1,5 @@
+First, read the shared rules at `.cratis/ai/rules/general.md` from the repository root.
+
 # Ante — project context
 
 Ante (the initial stake in a poker game) is Cratis's SaaS invitation system:
