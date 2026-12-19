@@ -110,6 +110,12 @@ public class InvitationAttestationPublicKey
 public class InvitationAttestationProvider
 {
     /// <summary>
+    /// The placeholder an issuer may hold for the directory of a multi-tenant provider, as Microsoft Entra ID's
+    /// <c language="text">common</c> metadata writes it.
+    /// </summary>
+    public const string TenantIdPlaceholder = "{tenantid}";
+
+    /// <summary>
     /// Gets or sets AuthProxy's configured canonical provider registration key.
     /// </summary>
     public string Key { get; set; } = string.Empty;
@@ -117,12 +123,61 @@ public class InvitationAttestationProvider
     /// <summary>
     /// Gets or sets AuthProxy's configured canonical provider authority.
     /// </summary>
+    /// <remarks>
+    /// A provider that signs people in from any directory, such as Microsoft Entra ID through the <c language="text">common</c>
+    /// authority, issues under each person's own directory. Write the issuer with <see cref="TenantIdPlaceholder"/>
+    /// in place of the directory, for example <c language="text">https://login.microsoftonline.com/{tenantid}/v2.0</c>, and it matches
+    /// that issuer for any directory id (a GUID); every other character must match exactly.
+    /// </remarks>
     public string Issuer { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the provider-derived assurance values accepted for invitations.
     /// </summary>
     public IList<string> AcceptableAssurances { get; set; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether the issuer holds exactly one <see cref="TenantIdPlaceholder"/>, or none.
+    /// </summary>
+    internal bool HasValidIssuerTemplate
+    {
+        get
+        {
+            var first = Issuer.IndexOf(TenantIdPlaceholder, StringComparison.Ordinal);
+            return first < 0 || Issuer.IndexOf(TenantIdPlaceholder, first + 1, StringComparison.Ordinal) < 0;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether an asserted provider issuer is this provider's issuer.
+    /// </summary>
+    /// <param name="issuer">The asserted issuer.</param>
+    /// <returns>True when it is the issuer, or the issuer template filled with one directory id.</returns>
+    internal bool IsIssuedBy(string? issuer)
+    {
+        if (issuer is null)
+        {
+            return false;
+        }
+
+        var placeholder = Issuer.IndexOf(TenantIdPlaceholder, StringComparison.Ordinal);
+        if (placeholder < 0)
+        {
+            return string.Equals(issuer, Issuer, StringComparison.Ordinal);
+        }
+
+        var prefix = Issuer[..placeholder];
+        var suffix = Issuer[(placeholder + TenantIdPlaceholder.Length)..];
+        if (issuer.Length <= prefix.Length + suffix.Length ||
+            !issuer.StartsWith(prefix, StringComparison.Ordinal) ||
+            !issuer.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var tenant = issuer[prefix.Length..^suffix.Length];
+        return Guid.TryParseExact(tenant, "D", out var parsed) && string.Equals(tenant, parsed.ToString("D"), StringComparison.Ordinal);
+    }
 }
 
 /// <summary>
