@@ -165,7 +165,7 @@ public class InvitationAttestationVerifier(IOptions<InvitationExchangeConfig> ex
             var assurance = ExactlyOne(jwt, "assurance");
             var authenticatedAt = NumericDate(jwt, "authenticated_at");
             var provider = trust.Providers.SingleOrDefault(candidate => candidate.Key == providerKey);
-            if (provider is null || providerIssuer != provider.Issuer ||
+            if (provider is null || !provider.IsIssuedBy(providerIssuer) ||
                 providerSubject is null || providerSubject.Length > 2048 ||
                 assurance is null || !provider.AcceptableAssurances.Contains(assurance, StringComparer.Ordinal) ||
                 (hasEmailEvidence && (email is null or { Length: > 320 } || !IsEmail(email) || ExactlyOne(jwt, "email_verified") != "true")) ||
