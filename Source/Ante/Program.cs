@@ -48,6 +48,7 @@ OnboardingConfiguration.Apply(builder.Configuration, builder.Environment);
 var anteConfiguration = builder.Configuration.GetSection("Ante");
 var anteOptions = anteConfiguration.Get<AnteOptions>() ?? new AnteOptions();
 AnteRoutingValidator.Validate(anteOptions, anteConfiguration);
+PathBaseValidator.Validate(anteOptions);
 LegalOptions.Validate(anteOptions);
 RegistrationOptionsValidator.Validate(anteOptions);
 BackchannelCredentials.Validate(anteOptions, builder.Environment.IsDevelopment());
@@ -170,6 +171,14 @@ IdentityProviderConfigurationWarnings.WarnForUnattributableSignIns(
 // Exchange indexes and the token upgrade window are prepared by the hosted registration, off the startup
 // path, so an unavailable MongoDB neither blocks nor crashes startup. Exchange writes are refused with 503
 // and /healthz/ready stays unhealthy until it has finished.
+// Under a path base the proxy forwards the path as it is. Removing it first lets every endpoint below route as at the
+// root, and leaves a request without it (the invitation endpoints a proxy calls directly) as it was.
+if (anteOptions.PathBase.Length > 0)
+{
+    app.UsePathBase(anteOptions.PathBase);
+    PathBaseIdentityHeaders.Use(app);
+}
+
 app.UseWebSockets();
 app.UseRequestLocalization(localizationOptions);
 

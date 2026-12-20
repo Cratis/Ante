@@ -2,6 +2,7 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 import { applyLocaleToDocument } from './applyLocaleToDocument';
+import { basePath } from '../Configuration/basePath';
 import { DEFAULT_LOCALE, SupportedLocale } from './Locale';
 import { LocaleSettings, negotiateLocale } from './negotiateLocale';
 
@@ -25,7 +26,7 @@ export const applyInitialLocale = async (): Promise<{ locale: SupportedLocale; s
     // Ante:SupportedLocales, and English is always shipped and the documented last resort.
     let settings: LocaleSettings = { defaultLocale: 'en', supportedLocales: ['en'] };
     try {
-        const response = await fetch('/api/locale-config', { credentials: 'same-origin', signal: AbortSignal.timeout(3000) });
+        const response = await fetch(`${basePath()}/api/locale-config`, { credentials: 'same-origin', signal: AbortSignal.timeout(3000) });
         if (response.ok) {
             const loaded: unknown = await response.json();
             if (isLocaleSettings(loaded)) settings = loaded;

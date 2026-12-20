@@ -19,6 +19,9 @@ export default defineConfig({
     optimizeDeps: {
         exclude: ['tslib'],
     },
+    // Relative asset addresses: the server's <base> element resolves them under the path the lobby is served under
+    // (Ante:PathBase), at any depth of the page's own path.
+    base: './',
     build: {
         outDir: '../wwwroot',
         modulePreload: false,

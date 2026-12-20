@@ -35,11 +35,19 @@ public static class ShellRenderer
     /// </summary>
     /// <param name="shell">The shell markup as built by the frontend.</param>
     /// <param name="options">The host's configuration.</param>
+    /// <param name="pathBase">The path the request reached Ante under, such as <c language="text">/lobby</c>, or empty at the root.</param>
     /// <returns>The shell markup for the visitor.</returns>
-    public static string Render(string shell, AnteOptions options)
+    /// <remarks>
+    /// The frontend is built with relative asset addresses. The <c language="html">base</c> element resolves them under the
+    /// path base at any depth (an invitation link is <c language="text">/invite/&lt;token&gt;</c>), and the
+    /// <c language="html">base-path</c> meta element tells the frontend where its API is.
+    /// </remarks>
+    public static string Render(string shell, AnteOptions options, string pathBase = "")
     {
+        var encodedPathBase = WebUtility.HtmlEncode(pathBase);
         var rendered = ReplaceBetween(shell, "<title>", "</title>", $"<title>{WebUtility.HtmlEncode(options.PageTitle)}</title>");
-        rendered = InsertAfterOpeningTag(rendered, "<head", HeadMarkup(options));
+        rendered = ReplaceFirst(rendered, "<meta name=\"base-path\" content=\"\" />", $"<meta name=\"base-path\" content=\"{encodedPathBase}\" />");
+        rendered = InsertAfterOpeningTag(rendered, "<head", $"<base href=\"{encodedPathBase}/\" />{HeadMarkup(options)}");
         return ReplaceFirst(rendered, RootElement, $"<div id=\"root\">{Splash(options)}</div>");
     }
 

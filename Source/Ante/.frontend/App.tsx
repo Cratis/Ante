@@ -13,6 +13,7 @@ import { getFlowTypeFromInvitationToken, getInvitationToken, normalizeFlowType }
 import '@cratis/components/styles';
 import { localeHttpHeaders } from '../Locale/localeHttpHeaders';
 import { useLocale } from '../Locale/LocaleContext';
+import { basePath, pathWithinLobby } from '../Configuration/basePath';
 
 function InvitationRouter() {
     const identity = useIdentity(InvitationIdentityDetails);
@@ -42,9 +43,10 @@ function LocaleTransportReconnect() {
 }
 
 function App() {
-    const isRegistrationPath = window.location.pathname === '/register' || window.location.pathname.startsWith('/register/');
+    const pathname = pathWithinLobby(window.location.pathname);
+    const isRegistrationPath = pathname === '/register' || pathname.startsWith('/register/');
     return (
-        <Arc queryDirectMode={true} httpHeadersCallback={localeHttpHeaders}>
+        <Arc queryDirectMode={true} httpHeadersCallback={localeHttpHeaders} apiBasePath={basePath()}>
             <LocaleTransportReconnect />
             {isRegistrationPath ? <RegistrationPage /> : <InvitationRouter />}
         </Arc>
