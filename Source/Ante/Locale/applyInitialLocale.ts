@@ -55,7 +55,7 @@ export const applySelectedLocale = (locale: SupportedLocale): void => {
     activeLocale = locale;
     applyLocaleToDocument(document.documentElement, locale);
     try {
-        document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; Path=/; SameSite=Lax; Max-Age=31536000${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+        document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; Path=${basePath() || '/'}; SameSite=Lax; Max-Age=31536000${window.location.protocol === 'https:' ? '; Secure' : ''}`;
     } catch {
         // Cookies can also be disabled; HTTP still uses the per-tab Arc header.
     }

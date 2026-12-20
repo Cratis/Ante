@@ -92,12 +92,12 @@ public static class AnteHealthChecks
     /// <param name="endpoints">The endpoint route builder to map the endpoints on.</param>
     public static void MapAnteHealthChecks(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHealthChecks("/healthz", new HealthCheckOptions
+        endpoints.MapHealthChecks(RootRoutes.Health, new HealthCheckOptions
         {
             Predicate = registration => registration.Tags.Contains(LiveTag),
         });
 
-        endpoints.MapHealthChecks("/healthz/ready", new HealthCheckOptions
+        endpoints.MapHealthChecks(RootRoutes.Health + "/ready", new HealthCheckOptions
         {
             Predicate = registration => registration.Tags.Contains(ReadyTag),
         });

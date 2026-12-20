@@ -250,7 +250,7 @@ public class InviteExchangeBypassMiddleware(RequestDelegate next)
         IExchangeIndexReadiness indexes)
     {
         if (HttpMethods.IsPost(context.Request.Method)
-            && context.Request.Path.Equals("/_invite/exchange", StringComparison.OrdinalIgnoreCase))
+            && context.Request.Path.Equals(RootRoutes.InvitationExchange, StringComparison.OrdinalIgnoreCase))
         {
             var request = await ReadRequest(context);
             if (request is null)
@@ -316,13 +316,13 @@ public class AttestedInviteExchangeMiddleware(RequestDelegate next)
             return;
         }
 
-        if (context.Request.Path.Equals("/_invite/stage", StringComparison.OrdinalIgnoreCase))
+        if (context.Request.Path.Equals(RootRoutes.InvitationStage, StringComparison.OrdinalIgnoreCase))
         {
             await Stage(context, staging);
             return;
         }
 
-        if (context.Request.Path.Equals("/_invite/exchange", StringComparison.OrdinalIgnoreCase))
+        if (context.Request.Path.Equals(RootRoutes.InvitationExchange, StringComparison.OrdinalIgnoreCase))
         {
             // Never pass an attested request through the legacy processor, even during rollout.
             await Complete(context, completion);
@@ -375,7 +375,7 @@ public class AttestedInviteExchangeMiddleware(RequestDelegate next)
 /// <param name="logger">Logger for rejected unresolved provider evidence.</param>
 /// <param name="indexes">Shared readiness of the exchange storage.</param>
 /// <param name="exchangeConfig">The selected exchange protocol.</param>
-[Route("_invite/exchange")]
+[Route(RootRoutes.InvitationExchange)]
 [ApiController]
 public class InviteExchangeController(
     IMongoCollection<AcceptedInvitation> acceptedInvitations,

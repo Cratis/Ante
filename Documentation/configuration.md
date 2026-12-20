@@ -48,6 +48,17 @@ ASP.NET Core reads `appsettings.json`, then environment-specific settings and en
 | `Ante:DefaultLocale` | string | `en` | unset / unset | Default when no stored preference, allowed link hint, or browser language matches. `en`, `nb-NO` (also `nb` or `no` aliases); must be in the allowlist. |
 | `Ante:SupportedLocales` | string array | `en`, `nb-NO` when unset | unset / unset | Deployment allowlist, restricted to the bundled languages; nonempty, distinct. Set only `Ante__SupportedLocales__0=en` for an English-only deployment; configured entries replace the fallback rather than extending it. Unknown entries or a default outside the list fail startup. See [Customization](./customization.md#choose-the-lobby-language). |
 
+## Mount the lobby behind AuthProxy
+
+With `Ante:PathBase=/lobby` on `https://app.example.com`, point AuthProxy's browser redirects at the mounted lobby:
+
+| AuthProxy setting | Example destination |
+| --- | --- |
+| `Cratis:AuthProxy:Invite:Lobby:Frontend:BaseUrl` | `https://app.example.com/lobby/` (invitation completion) |
+| `Cratis:AuthProxy:Invite:Lobby:Registration:BaseUrl` | `https://app.example.com/lobby/register` (self-service registration) |
+
+Public entry links still go to AuthProxy at `/invite/{token}` and `/register`. Sign-out still calls AuthProxy at `/.cratis/logout` and returns to `/lobby/`. Keep probes at `/healthz` and `/healthz/ready`, the stage and exchange URLs under `/_invite`, and invitation-token discovery under `/.well-known/ante`, all without the mount prefix. Ante rejects a mount that overlaps any of those root routes.
+
 ## Onboarding contract (Screenplay applications)
 
 A Screenplay application with an `onboarding` block gets onboarding as a service: **one Ante per application**. `cratis run` and Stage Manager produce the contract below from the model and a Cratis environment, so nobody writes the equivalent `Ante:*` keys by hand. Set `Ante:Onboarding:Enabled=true` to apply it. While it is `false` or absent, every `Ante:Onboarding:*` key is ignored and the settings above work exactly as before. When it is enabled, each value it carries is mapped onto the existing key and **wins over it**, including values from `appsettings.json`; keys it does not carry keep their normal source.
