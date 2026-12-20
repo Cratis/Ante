@@ -18,7 +18,7 @@ public static class InvitationRateLimiting
     /// <summary>
     /// The route prefix of the host-to-Ante stage and exchange endpoints.
     /// </summary>
-    public const string ExchangeRoutePrefix = "/_invite";
+    public const string ExchangeRoutePrefix = RootRoutes.InvitationExchangePrefix;
 
     /// <summary>
     /// The route of the Arc observable-query WebSocket hub. <c language="csharp">UseCratisArc</c> maps it, and the observable

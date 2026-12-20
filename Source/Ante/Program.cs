@@ -203,8 +203,8 @@ if (invitationExchangeOptions.Mode == InvitationExchangeMode.Attested)
 {
     app.MapWhen(
         context => HttpMethods.IsPost(context.Request.Method) &&
-            (context.Request.Path.Equals("/_invite/stage", StringComparison.OrdinalIgnoreCase) ||
-             context.Request.Path.Equals("/_invite/exchange", StringComparison.OrdinalIgnoreCase)),
+            (context.Request.Path.Equals(RootRoutes.InvitationStage, StringComparison.OrdinalIgnoreCase) ||
+             context.Request.Path.Equals(RootRoutes.InvitationExchange, StringComparison.OrdinalIgnoreCase)),
         branch => branch.UseMiddleware<AttestedInviteExchangeMiddleware>());
 }
 

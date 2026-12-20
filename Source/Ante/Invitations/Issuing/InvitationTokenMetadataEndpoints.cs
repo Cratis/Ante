@@ -10,9 +10,11 @@ namespace Ante.Invitations.Issuing;
 
 internal static class InvitationTokenMetadataEndpoints
 {
+    const string JwksPath = RootRoutes.InvitationMetadataPrefix + "/jwks.json";
+
     public static void MapInvitationTokenMetadata(this IEndpointRouteBuilder endpoints, InvitationTokenConfig config)
     {
-        endpoints.MapGet("/.well-known/ante/invitation-token", IResult (HttpContext context) =>
+        endpoints.MapGet(RootRoutes.InvitationMetadataPrefix + "/invitation-token", IResult (HttpContext context) =>
         {
             context.Response.Headers.CacheControl = "public, max-age=300";
             return string.IsNullOrWhiteSpace(config.PublicBaseUrl)
@@ -20,11 +22,11 @@ internal static class InvitationTokenMetadataEndpoints
                 : Results.Json(new InvitationTokenMetadata(
                     config.Issuer,
                     config.Audience,
-                    new Uri(config.PublicBaseUrl.TrimEnd('/') + "/.well-known/ante/jwks.json").AbsoluteUri,
+                    new Uri(config.PublicBaseUrl.TrimEnd('/') + JwksPath).AbsoluteUri,
                     ["RS256"]));
         }).AllowAnonymous();
 
-        endpoints.MapGet("/.well-known/ante/jwks.json", IResult (HttpContext context) =>
+        endpoints.MapGet(JwksPath, IResult (HttpContext context) =>
         {
             context.Response.Headers.CacheControl = "public, max-age=300";
             return string.IsNullOrWhiteSpace(config.PublicBaseUrl)
