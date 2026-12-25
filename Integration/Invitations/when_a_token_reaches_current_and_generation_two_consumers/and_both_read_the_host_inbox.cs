@@ -67,7 +67,7 @@ public class and_both_read_the_host_inbox : Specification
         }
     }
 
-    [Fact] void should_have_published_generation_three() => Assert.Equal(3u, _issuedGeneration);
+    [Fact] void should_have_published_generation_four() => Assert.Equal(4u, _issuedGeneration);
     [Fact] void should_read_the_current_contracts_token() => Assert.Equal(_currentId.ToString("D"), new JsonWebToken(_current.Token).Id);
     [Fact] void should_read_a_usable_token_from_the_old_only_store() => Assert.Equal("readable", _older);
     [Fact] void should_not_store_the_jwt_in_antes_outbox() => Assert.DoesNotContain(_current.Token, _anteStoredContent.ToJson());
