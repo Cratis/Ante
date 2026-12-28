@@ -77,6 +77,9 @@ public class an_outbox_forward_held_after_its_append<TReactor, TFact> : two_runn
         var remaining = ReferenceEquals(forwarding, Ante) ? Other : Ante;
         PublishedWhileHeld = (await EventsFor(remaining, eventSourceId, EventSequenceId.Outbox, typeof(TFact))).Count;
 
+        // Written so a reported failure can be placed before or after the stop.
+        await Console.Error.WriteLineAsync($"[forward held] {typeof(TReactor).Name}: stopping its instance at {DateTimeOffset.UtcNow:O}");
+
         // Stop the forwarding instance while its handler is still inside the forward, then let the abandoned handler go.
         var stopping = forwarding.DisposeAsync().AsTask();
         try
@@ -105,9 +108,44 @@ public class an_outbox_forward_held_after_its_append<TReactor, TFact> : two_runn
             },
             what: $"the remaining instance's {typeof(TReactor).Name} to have handled or failed the {typeof(TFact).Name}");
 
+        if (FailedPartitions > 0)
+        {
+            await ReportFailedPartitions(remaining);
+        }
+
         Published = (await EventsFor(remaining, eventSourceId, EventSequenceId.Outbox, typeof(TFact))).Count;
         await Host.WaitForFromAnte<TFact>(eventSourceId);
         ReceivedByHost = (await Host.ReceivedFromAnte(eventSourceId)).Count(entry => entry.Content is TFact);
+    }
+
+    /// <summary>
+    /// Writes the stored error of every failed partition, and whether Chronicle's own retry recovers them, so a failing
+    /// run tells why the partition failed rather than only that it did.
+    /// </summary>
+    /// <param name="remaining">The instance that is still running.</param>
+    /// <returns>Awaitable task.</returns>
+    static async Task ReportFailedPartitions(AnteApplication remaining)
+    {
+        await using var scope = remaining.Services.CreateAsyncScope();
+        var reactors = scope.ServiceProvider.GetRequiredService<IEventStore>().Reactors;
+        var failed = (await reactors.GetFailedPartitionsFor<TReactor>()).ToArray();
+        foreach (var partition in failed)
+        {
+            foreach (var attempt in partition.Attempts)
+            {
+                await Console.Error.WriteLineAsync(
+                    $"[failed partition] {typeof(TReactor).Name} '{partition.Partition}' at {attempt.SequenceNumber}, {attempt.Occurred:O}, {attempt.Kind}: {string.Join(" | ", attempt.Messages)}{Environment.NewLine}{attempt.StackTrace}");
+            }
+        }
+
+        var deadline = DateTimeOffset.UtcNow + Eventually.DefaultTimeout;
+        while (failed.Length > 0 && DateTimeOffset.UtcNow < deadline)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            failed = (await reactors.GetFailedPartitionsFor<TReactor>()).ToArray();
+        }
+
+        await Console.Error.WriteLineAsync($"[failed partition] {typeof(TReactor).Name}: {failed.Length} still failed at {DateTimeOffset.UtcNow:O}");
     }
 
     /// <summary>Holds the first forward of one event source until released, and records which instance holds it.</summary>
