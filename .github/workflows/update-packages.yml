@@ -8,5 +8,9 @@ on:
 jobs:
   update:
     uses: Cratis/Workflows/.github/workflows/update-packages.yml@main
+    with:
+      # Setting this replaces the shared default, so the default list is repeated before Castle.Core.
+      # Castle.Core 5.2 breaks the NSubstitute proxies; the pin is explained in Directory.Packages.props.
+      nuget-package-exclusions: StyleCop.Analyzers,Microsoft.CodeAnalysis.CSharp,Microsoft.CodeAnalysis.CSharp.Workspaces,Microsoft.CodeAnalysis.CSharp.CodeStyle,Microsoft.CodeAnalysis.Common,Microsoft.CodeAnalysis.Workspaces.Common,Microsoft.CodeAnalysis.Workspaces.MSBuild,Castle.Core
     secrets:
       PAT_WORKFLOWS: ${{ secrets.PAT_WORKFLOWS }}

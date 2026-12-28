@@ -22,6 +22,8 @@
         <PackageReference Include="xunit.v3.mtp-off" />
         <PackageReference Include="Cratis.Specifications.XUnit.v3" />
         <PackageReference Include="NSubstitute" />
+        <!-- Direct reference, because the graph otherwise resolves 5.2.1; see Directory.Packages.props. The downgrade is deliberate. -->
+        <PackageReference Include="Castle.Core" NoWarn="NU1605" />
         <PackageReference Include="Cratis.Arc.Chronicle.Testing" />
         <PackageReference Include="Cratis.Chronicle.Testing" />
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
