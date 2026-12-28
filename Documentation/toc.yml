@@ -8,6 +8,8 @@
   items:
     - name: Host integration
       href: host-integration.md
+    - name: A host on another Chronicle kernel
+      href: host-on-another-kernel.md
     - name: Customize the lobby
       href: customization.md
 - name: Operate

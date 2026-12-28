@@ -392,7 +392,7 @@
     ],
     "title": "InvitationToJoinTenantAccepted"
   },
-  "InvitationTokenIssued:3": {
+  "InvitationTokenIssued:4": {
     "type": "object",
     "properties": {
       "flowType": {
@@ -418,6 +418,56 @@
       "expiresAt": {
         "type": "string",
         "format": "date-time-offset"
+      },
+      "email": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?"
+      },
+      "tenantName": {
+        "type": "string",
+        "format": "?"
+      },
+      "inviteeName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?"
+      },
+      "inviterName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?"
+      },
+      "message": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [
@@ -480,6 +530,106 @@
     ],
     "title": "InvitationTokenIssued"
   },
+  "InvitationTokenIssued:3": {
+    "type": "object",
+    "properties": {
+      "flowType": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ],
+        "x-enumNames": [
+          "JoinTenant",
+          "CreateTenant"
+        ]
+      },
+      "token": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ]
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time-offset"
+      }
+    },
+    "required": [
+      "flowType",
+      "token",
+      "expiresAt"
+    ],
+    "title": "InvitationTokenIssued"
+  },
+  "UserInvitedToCreateTenant:2": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ]
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "inviteeName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "inviterName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "message": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "email",
+      "roles"
+    ],
+    "title": "UserInvitedToCreateTenant"
+  },
   "UserInvitedToCreateTenant:1": {
     "type": "object",
     "properties": {
@@ -504,6 +654,75 @@
       "roles"
     ],
     "title": "UserInvitedToCreateTenant"
+  },
+  "UserInvitedToJoinTenant:2": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ]
+      },
+      "tenantName": {
+        "type": "string"
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "inviteeName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "inviterName": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "message": {
+        "type": "string",
+        "compliance": [
+          {
+            "metadataType": "PII",
+            "details": ""
+          }
+        ],
+        "format": "?",
+        "default": null
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "email",
+      "tenantName",
+      "roles"
+    ],
+    "title": "UserInvitedToJoinTenant"
   },
   "UserInvitedToJoinTenant:1": {
     "type": "object",

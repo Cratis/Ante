@@ -195,7 +195,27 @@ internal sealed class InvitationTokenIssuance(
             var issued = flowType == InvitationFlowType.JoinTenant
                 ? tokenIssuer.IssueJoinTenantInvitation(invitationId, email)
                 : tokenIssuer.IssueCreateTenantInvitation(invitationId, email);
-            return new InvitationTokenIssued(flowType, issued.Token, issued.ExpiresAt);
+            return receipt switch
+            {
+                JoinTenantInvitationReceived join => new InvitationTokenIssued(flowType, issued.Token, issued.ExpiresAt)
+                {
+                    Email = join.Email,
+                    TenantName = join.TenantName,
+                    InviteeName = join.InviteeName,
+                    InviterName = join.InviterName,
+                    Message = join.Message,
+                    Language = join.Language
+                },
+                CreateTenantInvitationReceived create => new InvitationTokenIssued(flowType, issued.Token, issued.ExpiresAt)
+                {
+                    Email = create.Email,
+                    InviteeName = create.InviteeName,
+                    InviterName = create.InviterName,
+                    Message = create.Message,
+                    Language = create.Language
+                },
+                _ => new InvitationTokenIssued(flowType, issued.Token, issued.ExpiresAt)
+            };
         });
         return null;
     }

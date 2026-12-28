@@ -39,7 +39,8 @@ public static class InvitationExchangeConfigurationValidator
             trust.PublicKeys is null or { Count: 0 } || trust.Providers is null or { Count: 0 } ||
             trust.PublicKeys.Any(key => key is null || string.IsNullOrWhiteSpace(key.KeyId) || string.IsNullOrWhiteSpace(key.PublicKeyPem)) ||
             trust.Providers.Any(provider => provider is null || string.IsNullOrWhiteSpace(provider.Key) ||
-                string.IsNullOrWhiteSpace(provider.Issuer) || provider.AcceptableAssurances is null or { Count: 0 } ||
+                string.IsNullOrWhiteSpace(provider.Issuer) || !provider.HasValidIssuerTemplate ||
+                provider.AcceptableAssurances is null or { Count: 0 } ||
                 provider.AcceptableAssurances.Any(string.IsNullOrWhiteSpace)) ||
             trust.PublicKeys.Select(key => key.KeyId).Distinct(StringComparer.Ordinal).Count() != trust.PublicKeys.Count ||
             trust.Providers.Select(provider => provider.Key).Distinct(StringComparer.Ordinal).Count() != trust.Providers.Count)

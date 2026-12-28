@@ -3,6 +3,7 @@
 
 import { Guid } from '@cratis/fundamentals';
 import { InvitationFlowType } from '../../Contracts/Invitations/InvitationFlowType';
+import { pathWithinLobby } from '../../Configuration/basePath';
 
 /**
  * The claims this application reads out of an invitation token's payload. The token is a JWT issued
@@ -43,8 +44,9 @@ const decodeInvitationTokenPayload = (token: string): InvitationTokenPayload | n
  */
 export const getInvitationToken = (): string | null => {
     const tokenFromQuery = new URLSearchParams(window.location.search).get('token');
-    const tokenFromPath = window.location.pathname.startsWith('/invite/')
-        ? window.location.pathname.slice('/invite/'.length)
+    const pathname = pathWithinLobby(window.location.pathname);
+    const tokenFromPath = pathname.startsWith('/invite/')
+        ? pathname.slice('/invite/'.length)
         : null;
 
     const token = tokenFromPath || tokenFromQuery;

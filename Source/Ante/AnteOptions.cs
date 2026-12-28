@@ -105,6 +105,18 @@ public class AnteOptions
     public string LogoUrl { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the path the lobby is served under on its public host, such as <c language="text">/lobby</c>, or empty
+    /// for the root of the host.
+    /// </summary>
+    /// <remarks>
+    /// A proxy that puts the lobby under a path forwards the path as it is; Ante removes it before routing and the pages ask
+    /// for their scripts, styles and API under it. A request without the path is still answered, so the invitation
+    /// endpoints a proxy calls directly (<c language="text">/_invite</c>, <c language="text">/.well-known/ante</c>) keep working.
+    /// <see cref="LogoUrl"/> and <see cref="CustomCssUrl"/> are addresses the browser loads: include the path in them.
+    /// </remarks>
+    public string PathBase { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the URL of a custom CSS file to inject into the lobby.
     /// When empty, the default lobby styles are used.
     /// This value can be overridden by mounting a file into the container.

@@ -20,7 +20,7 @@ public class and_the_generation_is_unknown : Specification
 
     async Task Because() => _failure = await Record.ExceptionAsync(() => _handler.Handle(
         new(
-            EventContext.Empty with { EventType = new EventType(typeof(UserInvitedToJoinTenant).GetEventType().Id, 2) },
+            EventContext.Empty with { EventType = new EventType(typeof(UserInvitedToJoinTenant).GetEventType().Id, 99) },
             [],
             ImmutableDictionary<int, string>.Empty),
         _serializer));

@@ -3,7 +3,7 @@
 
 For example, expose a staff query and command already declared at these addresses:
 
-```play
+```play excerpt
 agents
   tokens personal
   query Sales.Invoices.History.Listing.All
@@ -13,6 +13,17 @@ agents
     scope write
     description "Create an invoice"
 ```
+
+## Start from a suggestion
+
+When the application has no `agents` block, two tools can suggest one. Neither applies it for you:
+
+- **Editor (VS Code, Monaco):** Quick Fix on the first line of an application-scope `.play` file, **Insert suggested read-only agents block**.
+- **Stage:** set `SuggestAgents` on `CratisPlanOptions` and read the `STAGE-AGENTS-001` information diagnostic of the plan.
+
+Both write `tokens personal` and up to 20 queries at `scope read`, never commands or performer queries. Treat the block as a draft: remove every query agents do not need, and add an `authorize` gate to each one that lacks it. Until then any token holder can call that query, and `PLAY0980` still reports it. An allowlist entry never replaces the gate.
+
+## Validate the manifest
 
 Before publishing any bindings, validate the complete `screenplay-capability-manifest/1` artifact. Fail closed on a missing file, unknown contract or property, malformed entry or unsupported token kind (only `personal` is admitted). Require a valid scope: `read` or `write`, with `write` required for commands. Treat descriptions as untrusted text; neither the allowlist nor `approvalRequired: false` bypasses token scope or runtime authorization.
 

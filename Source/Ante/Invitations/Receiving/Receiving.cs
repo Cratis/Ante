@@ -27,16 +27,41 @@ namespace Ante.Invitations.Receiving;
 /// <param name="Email">The email address of the invited user.</param>
 /// <param name="TenantName">The name of the existing tenant to join.</param>
 /// <param name="Roles">The roles the user is being invited into.</param>
+/// <param name="InviteeName">The name of the invited person, when the host gave it.</param>
+/// <param name="InviterName">The name of the person who sent the invitation, when the host gave it.</param>
+/// <param name="Message">The personal message from the inviter, when the host gave one.</param>
+/// <param name="Language">The language to write the invitation email in, when the host gave it.</param>
+#pragma warning disable CHR0012 // The details are what the host chose to give with the request.
 [EventType]
-public record JoinTenantInvitationReceived(Email Email, TenantName TenantName, IReadOnlyList<RoleName> Roles);
+public record JoinTenantInvitationReceived(
+    Email Email,
+    TenantName TenantName,
+    IReadOnlyList<RoleName> Roles,
+    InviteeName? InviteeName = null,
+    InviterName? InviterName = null,
+    InvitationMessage? Message = null,
+    string? Language = null);
+#pragma warning restore CHR0012
 
 /// <summary>
 /// Event appended locally when a create-tenant invitation is received from the host.
 /// </summary>
 /// <param name="Email">The email address of the invited user.</param>
 /// <param name="Roles">The roles the user will hold in the new tenant.</param>
+/// <param name="InviteeName">The name of the invited person, when the host gave it.</param>
+/// <param name="InviterName">The name of the person who sent the invitation, when the host gave it.</param>
+/// <param name="Message">The personal message from the inviter, when the host gave one.</param>
+/// <param name="Language">The language to write the invitation email in, when the host gave it.</param>
+#pragma warning disable CHR0012 // The details are what the host chose to give with the request.
 [EventType]
-public record CreateTenantInvitationReceived(Email Email, IReadOnlyList<RoleName> Roles);
+public record CreateTenantInvitationReceived(
+    Email Email,
+    IReadOnlyList<RoleName> Roles,
+    InviteeName? InviteeName = null,
+    InviterName? InviterName = null,
+    InvitationMessage? Message = null,
+    string? Language = null);
+#pragma warning restore CHR0012
 
 /// <summary>
 /// Event appended locally when an invitation revocation is received from the host.
@@ -127,7 +152,7 @@ public class IncomingInvitationReactor(IEventStore eventStore, ILogger<IncomingI
             return null;
         }
 
-        var receipt = new JoinTenantInvitationReceived(@event.Email, @event.TenantName, @event.Roles);
+        var receipt = new JoinTenantInvitationReceived(@event.Email, @event.TenantName, @event.Roles, @event.InviteeName, @event.InviterName, @event.Message, @event.Language);
         var scope = await ScopeForNewInvitation(context, receipt);
         return scope is null ? null : new EventsWithConcurrencyScopes(
             [
@@ -150,7 +175,7 @@ public class IncomingInvitationReactor(IEventStore eventStore, ILogger<IncomingI
             return null;
         }
 
-        var receipt = new CreateTenantInvitationReceived(@event.Email, @event.Roles);
+        var receipt = new CreateTenantInvitationReceived(@event.Email, @event.Roles, @event.InviteeName, @event.InviterName, @event.Message, @event.Language);
         var scope = await ScopeForNewInvitation(context, receipt);
         return scope is null ? null : new EventsWithConcurrencyScopes(
             [

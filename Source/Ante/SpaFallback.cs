@@ -60,7 +60,8 @@ public static class SpaFallback
     public static void UseShell(IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
-            var isShell = context.Request.Path == "/" || context.Request.Path.Equals("/" + ShellFile, StringComparison.OrdinalIgnoreCase);
+            // Under a path base, the base itself without a trailing slash leaves an empty path: it is the root too.
+            var isShell = !context.Request.Path.HasValue || context.Request.Path == "/" || context.Request.Path.Equals("/" + ShellFile, StringComparison.OrdinalIgnoreCase);
             if (isShell && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
             {
                 await Serve(context);
@@ -81,7 +82,7 @@ public static class SpaFallback
 
         using var reader = new StreamReader(file.CreateReadStream(), Encoding.UTF8);
         var options = context.RequestServices.GetService<IOptions<AnteOptions>>()?.Value ?? new AnteOptions();
-        var shell = ShellRenderer.Render(await reader.ReadToEndAsync(context.RequestAborted), options);
+        var shell = ShellRenderer.Render(await reader.ReadToEndAsync(context.RequestAborted), options, context.Request.PathBase.ToUriComponent());
 
         // The shell names hashed assets and carries configuration that can change on a deploy, so a
         // browser must ask again rather than keep a copy of it.

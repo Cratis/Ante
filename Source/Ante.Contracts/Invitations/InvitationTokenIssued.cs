@@ -13,7 +13,9 @@ namespace Ante.Contracts.Invitations;
 /// </summary>
 /// A missing expiry from a generation-1 payload becomes <see cref="DateTimeOffset.UnixEpoch"/>:
 /// the historical expiration is unknown, and hosts must not treat that sentinel as a usable expiry.
-[EventType(generation: 3)]
+// The echoed request details are optional by contract: they are only what the host gave, and a reactor needs them on this one event.
+#pragma warning disable CHR0012
+[EventType(generation: 4)]
 [Audience]
 public record InvitationTokenIssued
 {
@@ -60,6 +62,36 @@ public record InvitationTokenIssued
     public DateTimeOffset ExpiresAt { get; init; }
 
     /// <summary>
+    /// Gets the email address the invitation is for, so a reactor can send the invitation email from this event alone.
+    /// </summary>
+    public Email? Email { get; init; }
+
+    /// <summary>
+    /// Gets the name of the tenant the invitee is invited to join. Not set for an invitation to create a tenant.
+    /// </summary>
+    public TenantName? TenantName { get; init; }
+
+    /// <summary>
+    /// Gets the name of the invited person, as the host gave it on the invitation request.
+    /// </summary>
+    public InviteeName? InviteeName { get; init; }
+
+    /// <summary>
+    /// Gets the name of the person who sent the invitation, as the host gave it on the invitation request.
+    /// </summary>
+    public InviterName? InviterName { get; init; }
+
+    /// <summary>
+    /// Gets the personal message from the inviter, as the host gave it on the invitation request.
+    /// </summary>
+    public InvitationMessage? Message { get; init; }
+
+    /// <summary>
+    /// Gets the language to write the invitation email in, as the host gave it on the invitation request.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>
     /// Deconstructs the current generation of the publication.
     /// </summary>
     /// <param name="FlowType">The invitation flow.</param>
@@ -78,6 +110,15 @@ public record InvitationTokenIssued
     public void Deconstruct(out InvitationFlowType FlowType, out string Token) =>
         (FlowType, Token) = (this.FlowType, this.Token);
 }
+
+#pragma warning restore CHR0012
+
+/// <summary>The generation-3 publication shape, before the publication carried what an invitation email needs.</summary>
+/// <param name="FlowType">The invitation flow.</param>
+/// <param name="Token">The signed JWT.</param>
+/// <param name="ExpiresAt">The JWT expiration.</param>
+[EventTypeGenerationFor<InvitationTokenIssued>(3)]
+public record InvitationTokenIssuedV3(InvitationFlowType FlowType, [property: PII] string Token, DateTimeOffset ExpiresAt);
 
 /// <summary>The generation-2 publication shape, before capability tokens carried recipient email.</summary>
 /// <param name="FlowType">The invitation flow.</param>
