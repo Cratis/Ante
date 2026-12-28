@@ -15,7 +15,7 @@ public class HostInboxLivenessHealthCheck(IncomingRoutingHealthCheck readiness, 
     /// <inheritdoc/>
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var result = await readiness.CheckHealthAsync(context, cancellationToken);
+        var result = await readiness.Check(AnteHealthChecks.LivenessTimeout, cancellationToken);
         return recovery.HasExpired
             ? HealthCheckResult.Unhealthy($"Host inbox recovery grace period exceeded. {result.Description}")
             : HealthCheckResult.Healthy();
