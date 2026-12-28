@@ -49,11 +49,13 @@ docker pull cratis/chronicle:19.181.5-development
 dotnet test Integration/Ante.Integration.Specs.csproj
 ```
 
+The specifications give the kernel the subscriber timeout of a production build, 30 seconds, instead of the 5 seconds the development image sets.
+
 A run takes a few minutes and removes its container afterwards. Three environment variables help when something fails:
 
 | Variable | Effect |
 | --- | --- |
-| `ANTE_CHRONICLE_IMAGE` | Kernel image to run instead of `cratis/chronicle:19.181.5-development`, for example `cratis/chronicle:19.4.7-development`. |
+| `ANTE_CHRONICLE_IMAGE` | Kernel image to run instead of `cratis/chronicle:19.181.5-development`, for example `cratis/chronicle:19.279.0-development`. |
 | `ANTE_INTEGRATION_KEEP_CONTAINER=true` | Leaves the container running for inspection, for example with `docker exec <id> mongosh`. Remove it yourself afterwards. |
 | `ANTE_INTEGRATION_DEBUG_LOG` | A logging category, such as `Cratis`, to log at Debug level. |
 
