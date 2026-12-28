@@ -148,10 +148,10 @@ test('coverage runs after all suites even when skipped or failed, excluding unre
 test('coverage checks out its tests and workflow, tests the policy, and passes all results and browser ran', () => {
     assert.match(jobs.browser, /outputs:\n      ran: \$\{\{ steps.license.outputs.available \}\}/);
     assert.match(jobs.browser, /id: license/);
-    assert.match(jobs.coverage, pinnedAction('actions/checkout', 4));
+    assert.match(jobs.coverage, pinnedAction('actions/checkout', 7));
     assert.match(jobs.coverage, /sparse-checkout: \|\n            \.github\/scripts\n            \.github\/workflows\/integration.yml\n          sparse-checkout-cone-mode: false/);
     assert.match(jobs.coverage, /run: node --test \.github\/scripts\/integration-coverage.test.cjs/);
-    assert.match(jobs.coverage, pinnedAction('actions/github-script', 7));
+    assert.match(jobs.coverage, pinnedAction('actions/github-script', 9));
     for (const [name, value] of [['INTEGRATION', 'needs.integration.result'], ['BROWSER', 'needs.browser.result'], ['BROWSER_RAN', 'needs.browser.outputs.ran'], ['FIXTURE', 'needs.fixture.result']]) {
         assert.ok(jobs.coverage.includes(`${name}: \${{ ${value} }}`));
     }
@@ -163,5 +163,5 @@ test('every action this workflow uses is pinned to a commit SHA with its major v
     // use it would pass vacuously on an action that is no longer pinned at all.
     const uses = [...workflow.matchAll(/^ *- name: .+\n(?: .*\n)*? *uses: (.+)$/gm)].map(match => match[1]);
     assert.ok(uses.length >= 8, `expected the workflow to use several actions, found ${uses.length}`);
-    assert.deepEqual(uses.filter(reference => !/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+$/.test(reference)), []);
+    assert.deepEqual(uses.filter(reference => !/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+(?:\.\d+){0,2}$/.test(reference)), []);
 });
