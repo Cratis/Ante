@@ -9,7 +9,9 @@ This needs Chronicle 19.276.0 or later: named tags (the `audience` and `from` ad
 
 ## Requests: host to Ante
 
-On Ante's kernel, bind the host's outbox as a consumer binding whose `LogicalSource` is the name used in `Ante:HostStores`, and whose target store and namespace are Ante's own:
+On Ante's kernel, bind the host's outbox as a consumer binding whose `LogicalSource` is the name used in `Ante:HostStores`, and whose target store and namespace are Ante's own.
+
+The settings below go under `Cratis:Chronicle:Federation`. Each direction is its own link, so both kernels need `Enabled`, a listener certificate (`CertificatePath`) and a federation port the other kernel can reach (35100 by default). `ClientCertificate` names an entry under `Certificates`.
 
 ```json
 "Bindings": {
@@ -30,9 +32,19 @@ The namespace must be the one Ante runs in, because Ante selects one fixed names
 
 | Direction | Event types | Limited to |
 |-----------|-------------|-----------|
-| Host to Ante | `UserInvitedToJoinTenant`, `UserInvitedToCreateTenant`, `InvitationRevoked`, `InvitationReissueRequested`, `OrganizationNameReserved`, `OrganizationNameReleased`, `LegalDocumentSetPublished`, `LegalDocumentSetActivated` | `Audiences`: the lobby's audience (`Ante:Audience`) |
+| Host to Ante | `UserInvitedToJoinTenant`, `UserInvitedToCreateTenant`, `InvitationRevoked`, `InvitationReissueRequested`, `InvitationErasureRequested`, `OrganizationNameReserved`, `OrganizationNameReleased`, `OnboardingProvisioningCompleted` | `Audiences`: the lobby's audience (`Ante:Audience`) |
 
-An invitation names a person, so the request types that carry an address or a name must be listed in `ProtectedEventTypes` for the personal data to cross. The host's kernel releases the values, and Ante's kernel protects them again under the same subject, so erasing the subject on either side still reaches the copy.
+Add these event types when Ante is configured to read them:
+
+| Ante's configuration | Event types |
+|----------------------|-------------|
+| `Ante:Legal:Source=Inbox`, with this host as `Ante:Legal:PublisherStore` | `LegalDocumentSetPublished` |
+| `Ante:Registration:Review=true` | `OrganizationRegistrationApproved`, `OrganizationRegistrationDeclineRequested` |
+| `Ante:HostOutcomes:Mode=DurableRequired` | `HostProvisioningAttemptStarted`, `HostProvisioningSucceeded`, `HostProvisioningFailed`, `HostProvisioningRequiresNewInvitation` |
+
+An event type with personal data crosses only when the grant also lists it in `ProtectedEventTypes`. For requests these are `UserInvitedToJoinTenant`, `UserInvitedToCreateTenant` and, with registration review, `OrganizationRegistrationDeclineRequested`. The link skips an event whose type is not listed and continues with the next one.
+
+The host's kernel releases the personal data, and Ante's kernel protects it again with its own key for the same subject. Keys never cross the link, so erasing a subject on one kernel does not erase the copy on the other. To erase an invitation in Ante, publish `InvitationErasureRequested` and wait for `InvitationErasureAcknowledged`.
 
 ## Replies: Ante to the host
 
@@ -40,9 +52,13 @@ Bind Ante's outbox on the host's (or operator's) kernel the same way, with a log
 
 | Direction | Event types | Limited to |
 |-----------|-------------|-----------|
-| Ante to host | `InvitationTokenIssued`, `InvitationRejected`, `InvitationToJoinTenantAccepted`, `InvitationToCreateTenantAccepted`, `OrganizationRegistrationCompleted`, `LegalTermsAccepted`, the legal activation acknowledgement | `Audiences`: the requester's audience (the `from` it sent) |
+| Ante to host | `InvitationTokenIssued`, `InvitationRejected`, `InvitationToJoinTenantAccepted`, `InvitationToCreateTenantAccepted`, `InvitationErasureAcknowledged`, `OrganizationRegistrationCompleted`, `LegalTermsAccepted`, `LegalDocumentSetActivated`, `OnboardingProvisioningConfirmed` | `Audiences`: the requester's audience (the `from` it sent) |
 
-Ante addresses every reply to the `from` of the request it answers, so a grant limited to one requester's audience carries that requester's replies and none of another's. When several products share a namespace on Ante's kernel, give each product its own entry with its own audience.
+With `Ante:Registration:Review=true`, also grant `OrganizationRegistrationAwaitingReview` and `OrganizationRegistrationDeclined`.
+
+These replies carry personal data and cross only when they are listed in `ProtectedEventTypes`: `InvitationTokenIssued`, `InvitationToJoinTenantAccepted`, `InvitationToCreateTenantAccepted`, `OrganizationRegistrationCompleted`, `OrganizationRegistrationAwaitingReview` and `OrganizationRegistrationDeclined`. `InvitationTokenIssued` also contains the invitation token, so decide deliberately whether it may leave Ante's kernel. Without it, the host does not receive the token it needs to send the invitation link.
+
+Ante addresses every reply to the `from` of the request it answers, so a grant limited to one requester's audience carries that requester's replies and none of another's. When several products share a namespace on Ante's kernel, give each product its own client certificate and its own grant with its own audience.
 
 ## What `from` and `Ante:OperatorAudience` mean over a link
 

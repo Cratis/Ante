@@ -25,8 +25,8 @@ namespace Ante.Integration.given;
 /// running client and Ante instance can reconnect to the same address.
 /// </para>
 /// <para>
-/// The image defaults to the server release matching the pinned client; override it with
-/// <c>ANTE_CHRONICLE_IMAGE</c> (for example <c>cratis/chronicle:19.4.7-development</c>) to check another server.
+/// The image defaults to the oldest server release Ante supports; override it with
+/// <c>ANTE_CHRONICLE_IMAGE</c> (for example <c>cratis/chronicle:19.279.0-development</c>) to check another server.
 /// </para>
 /// </remarks>
 public sealed class ChronicleInfrastructure : IAsyncLifetime
@@ -37,6 +37,11 @@ public sealed class ChronicleInfrastructure : IAsyncLifetime
     const ushort MongoDBPort = 27017;
 
     const int MaxStartAttempts = 3;
+
+    // The development image gives up on a reactor after 5 seconds; a production kernel waits 30. The client drains its
+    // running handlers for up to 5 seconds when it stops, so with the short limit the kernel records a timeout just
+    // before the client disconnects, which a production kernel does not do.
+    const string ProductionSubscriberTimeout = "30";
 
     IContainer? _container;
     int _chroniclePort;
@@ -110,6 +115,7 @@ public sealed class ChronicleInfrastructure : IAsyncLifetime
             .WithPortBinding(_chroniclePort, ChroniclePort)
             .WithPortBinding(FreePort(reserved), HttpPort)
             .WithPortBinding(_mongoDBPort, MongoDBPort)
+            .WithEnvironment("Cratis__Chronicle__Observers__SubscriberTimeout", ProductionSubscriberTimeout)
             .WithLabel("cratis.ante.integration", "true")
             .WithCleanUp(!KeepContainer)
             .WithWaitStrategy(Wait.ForUnixContainer()

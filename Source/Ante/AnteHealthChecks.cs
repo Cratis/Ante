@@ -77,7 +77,7 @@ public static class AnteHealthChecks
     /// <returns>The <see cref="IHealthChecksBuilder"/>, for further registration.</returns>
     public static IHealthChecksBuilder AddAnteHealthChecks(this IServiceCollection services)
     {
-        services.AddScoped<IMongoConnectivityProbe, MongoConnectivityProbe>();
+        services.AddSingleton<IMongoConnectivityProbe, MongoConnectivityProbe>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddOptions<HostInboxHealthOptions>()
             .BindConfiguration("Ante:Health")
@@ -179,14 +179,54 @@ public class IncomingRoutingHealthCheck(IncomingInvitationSubscriptions routing,
 /// backing an already-registered collection, rather than introducing a new binding for
 /// <see cref="IMongoDatabase"/> purely for this check.
 /// </summary>
-/// <param name="acceptedInvitations">An already-registered collection, used only for its <see cref="IMongoCollection{TDocument}.Database"/>.</param>
-public class MongoConnectivityProbe(IMongoCollection<Invitations.Accepting.AcceptedInvitation> acceptedInvitations) : IMongoConnectivityProbe
+/// <remarks>
+/// Resolving a scoped MongoDB collection contacts the server synchronously, for as long as the driver's server selection
+/// timeout while MongoDB is down, and disposing a scope waits for a resolution in progress in it. The probe therefore
+/// resolves in a scope of its own, never in the health check's, so a caller that stops waiting is not held up. Callers
+/// share one probe at a time, so repeated readiness requests during an outage never pile up blocked work.
+/// </remarks>
+/// <param name="scopes">Creates the scope the already-registered collection is resolved in, used only for its <see cref="IMongoCollection{TDocument}.Database"/>.</param>
+public class MongoConnectivityProbe(IServiceScopeFactory scopes) : IMongoConnectivityProbe
 {
     static readonly BsonDocument _ping = new("ping", 1);
+    readonly Lock _lock = new();
+    Task _current = Task.CompletedTask;
 
     /// <inheritdoc/>
-    public Task PingAsync(CancellationToken cancellationToken) =>
-        acceptedInvitations.Database.RunCommandAsync<BsonDocument>(_ping, cancellationToken: cancellationToken);
+    public Task PingAsync(CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            if (_current.IsCompleted)
+            {
+                Start();
+            }
+
+            return _current.WaitAsync(cancellationToken);
+        }
+    }
+
+    void Start()
+    {
+        // The probe can outlive the request that started it, so it must not carry that request's context.
+        using var flow = ExecutionContext.SuppressFlow();
+        _current = Task.Run(Ping);
+
+        // Every caller may have stopped waiting by the time the probe fails; observe the failure regardless.
+        _ = _current.ContinueWith(
+            failed => failed.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+    }
+
+    async Task Ping()
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var acceptedInvitations = scope.ServiceProvider.GetRequiredService<IMongoCollection<Invitations.Accepting.AcceptedInvitation>>();
+        using var timeout = new CancellationTokenSource(AnteHealthChecks.DependencyTimeout);
+        await acceptedInvitations.Database.RunCommandAsync<BsonDocument>(_ping, cancellationToken: timeout.Token);
+    }
 }
 
 /// <summary>

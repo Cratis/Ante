@@ -112,11 +112,12 @@ const jobs = Object.fromEntries([...workflow.split('\njobs:\n')[1].matchAll(/^  
 const suffix = "${{ github.event.action == 'labeled' && github.event.label.name != 'run-integration' && format(' - {0}', github.event.label.name) || '' }}";
 const suiteCondition = "github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'run-integration') && (github.event.action != 'labeled' || github.event.label.name == 'run-integration'))";
 
-// Third-party actions are pinned to a commit SHA with the major version in a trailing comment -
-// `uses: actions/checkout@11d5960a... # v4`. The policy checks which action is used and at which
-// major version, and deliberately not which commit, so re-pinning the same major version is not a
-// policy change while swapping the action or its major version still is.
-const pinnedAction = (action, major) => new RegExp(`uses: ${action.replaceAll('/', '\\/')}@[0-9a-f]{40} # v${major}(?![0-9])`);
+// Third-party actions are pinned to a commit SHA with the version in a trailing comment -
+// `uses: actions/checkout@11d5960a... # v4` or `# v4.1.0`. The policy checks which action is used and
+// that its pin names a version, and deliberately not which one, so updating an action is not a policy
+// change while swapping it or dropping its pin still is.
+const pinnedVersion = '@[0-9a-f]{40} # v\\d+(?:\\.\\d+){0,2}$';
+const pinnedAction = action => new RegExp(`uses: ${action.replaceAll('/', '\\/')}${pinnedVersion}`, 'm');
 
 test('workflow reruns on synchronize and reopened, and quotes the run name containing the head SHA', () => {
     assert.match(workflow, /pull_request:\n    types: \[labeled, synchronize, reopened\]/);
@@ -148,10 +149,10 @@ test('coverage runs after all suites even when skipped or failed, excluding unre
 test('coverage checks out its tests and workflow, tests the policy, and passes all results and browser ran', () => {
     assert.match(jobs.browser, /outputs:\n      ran: \$\{\{ steps.license.outputs.available \}\}/);
     assert.match(jobs.browser, /id: license/);
-    assert.match(jobs.coverage, pinnedAction('actions/checkout', 4));
+    assert.match(jobs.coverage, pinnedAction('actions/checkout'));
     assert.match(jobs.coverage, /sparse-checkout: \|\n            \.github\/scripts\n            \.github\/workflows\/integration.yml\n          sparse-checkout-cone-mode: false/);
     assert.match(jobs.coverage, /run: node --test \.github\/scripts\/integration-coverage.test.cjs/);
-    assert.match(jobs.coverage, pinnedAction('actions/github-script', 7));
+    assert.match(jobs.coverage, pinnedAction('actions/github-script'));
     for (const [name, value] of [['INTEGRATION', 'needs.integration.result'], ['BROWSER', 'needs.browser.result'], ['BROWSER_RAN', 'needs.browser.outputs.ran'], ['FIXTURE', 'needs.fixture.result']]) {
         assert.ok(jobs.coverage.includes(`${name}: \${{ ${value} }}`));
     }
@@ -163,5 +164,5 @@ test('every action this workflow uses is pinned to a commit SHA with its major v
     // use it would pass vacuously on an action that is no longer pinned at all.
     const uses = [...workflow.matchAll(/^ *- name: .+\n(?: .*\n)*? *uses: (.+)$/gm)].map(match => match[1]);
     assert.ok(uses.length >= 8, `expected the workflow to use several actions, found ${uses.length}`);
-    assert.deepEqual(uses.filter(reference => !/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+$/.test(reference)), []);
+    assert.deepEqual(uses.filter(reference => !new RegExp(`^[\\w.-]+\\/[\\w.-]+${pinnedVersion}`).test(reference)), []);
 });
