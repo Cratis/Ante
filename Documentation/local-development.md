@@ -154,6 +154,6 @@ With MongoDB and Chronicle independently configured:
 
 1. From `Source/Ante`, run `dotnet run --urls http://localhost:5002`. The checked-in launch profile otherwise declares port 5050.
 2. From `Source/Ante` in another terminal, run `yarn dev`. Vite serves the SPA on port 9002 and forwards `/api`, `/.cratis` and `/scalar` to 5002.
-3. If you need Development OpenAPI, change Vite's `/openapi` proxy target from **5000** to your backend port. Check `/healthz/ready` for MongoDB connectivity; it does not check Chronicle.
+3. If you need Development OpenAPI, change Vite's `/openapi` proxy target from **5000** to your backend port. Check `/healthz/ready` for MongoDB connectivity and the host inbox reactors in Chronicle.
 
 Running the SPA without a host, invite token and proxy is not an end-to-end test. The backend's Development configuration includes `http://{tenant}.localhost:8090/` as a sample host destination, not a provisioned host. For a deployed network and trust boundary see [Deployment](./deployment.md).
