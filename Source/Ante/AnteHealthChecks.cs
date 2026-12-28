@@ -64,6 +64,13 @@ public static class AnteHealthChecks
     public static readonly TimeSpan HostRoutingTimeout = DependencyTimeout + TimeSpan.FromSeconds(2);
 
     /// <summary>
+    /// How long liveness waits for the host inboxes before it answers from the outage tracked so far. It stays below
+    /// one second, the shortest probe timeout Kubernetes accepts, so an unavailable Chronicle cannot turn into a
+    /// restart before the recovery grace period has passed.
+    /// </summary>
+    public static readonly TimeSpan LivenessTimeout = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>
     /// Registers Ante's health checks.
     /// </summary>
     /// <param name="services">The service collection to register against.</param>
@@ -111,12 +118,26 @@ public static class AnteHealthChecks
 public class IncomingRoutingHealthCheck(IncomingInvitationSubscriptions routing, IOptions<AnteOptions> options, HostInboxRecovery recovery) : IHealthCheck
 {
     /// <inheritdoc/>
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
+        Check(AnteHealthChecks.DependencyTimeout, cancellationToken);
+
+    /// <summary>
+    /// Checks the host inboxes, waiting no longer than the given time for them to answer.
+    /// </summary>
+    /// <param name="timeout">How long to wait before reporting the inboxes as unavailable.</param>
+    /// <param name="cancellationToken">Used to abandon the wait.</param>
+    /// <returns>Whether every host inbox is ready.</returns>
+    /// <remarks>
+    /// An inbox that has not answered in time counts as unavailable until it does. The answer is still recorded when it
+    /// arrives, so inboxes that are slow but healthy never add up to an outage.
+    /// </remarks>
+    public async Task<HealthCheckResult> Check(TimeSpan timeout, CancellationToken cancellationToken)
     {
+        var probe = routing.GetReadinessFailure(options.Value);
         HealthCheckResult result;
         try
         {
-            var failure = await routing.GetReadinessFailure(options.Value).WaitAsync(AnteHealthChecks.DependencyTimeout, cancellationToken);
+            var failure = await probe.WaitAsync(timeout, cancellationToken);
             result = failure is null ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy(failure);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -126,12 +147,31 @@ public class IncomingRoutingHealthCheck(IncomingInvitationSubscriptions routing,
         catch (OperationCanceledException)
         {
             recovery.Observe(false);
+            RecordLateRecovery(probe);
             throw;
         }
 
         recovery.Observe(result.Status == HealthStatus.Healthy);
+        if (result.Status != HealthStatus.Healthy)
+        {
+            RecordLateRecovery(probe);
+        }
+
         return result;
     }
+
+    void RecordLateRecovery(Task<string?> probe) =>
+        probe.ContinueWith(
+            completed =>
+            {
+                if (completed.Result is null)
+                {
+                    recovery.Observe(true);
+                }
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnRanToCompletion | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
 }
 
 /// <summary>
