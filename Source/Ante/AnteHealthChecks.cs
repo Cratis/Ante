@@ -199,26 +199,25 @@ public class MongoConnectivityProbe(IServiceScopeFactory scopes) : IMongoConnect
         {
             if (_current.IsCompleted)
             {
-                _current = Start();
+                Start();
             }
 
             return _current.WaitAsync(cancellationToken);
         }
     }
 
-    Task Start()
+    void Start()
     {
         // The probe can outlive the request that started it, so it must not carry that request's context.
         using var flow = ExecutionContext.SuppressFlow();
-        var probe = Task.Run(Ping);
+        _current = Task.Run(Ping);
 
         // Every caller may have stopped waiting by the time the probe fails; observe the failure regardless.
-        _ = probe.ContinueWith(
+        _ = _current.ContinueWith(
             failed => failed.Exception,
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
-        return probe;
     }
 
     async Task Ping()
