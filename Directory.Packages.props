@@ -40,6 +40,9 @@
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <!-- Castle.Core 5.2 cannot proxy an interface member with a default implementation, so an NSubstitute substitute for a
+         Chronicle interface throws on first access. Keep 5.1.1; update-packages.yml excludes it from automated updates. -->
+    <PackageVersion Include="Castle.Core" Version="5.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Drives real ASP.NET Core routing/endpoint behavior (guarded routes, health endpoints) against an
          in-memory TestServer, without a Kestrel socket or any of Ante's own infrastructure (MongoDB,
